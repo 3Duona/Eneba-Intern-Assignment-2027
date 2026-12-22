@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#581C87"/>
+      <stop offset="60%" stop-color="#150729"/>
+      <stop offset="100%" stop-color="#0C051C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#FACC15" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="600" fill="url(#bg)"/>
+  <rect width="1600" height="600" fill="url(#glow)"/>
+  <circle cx="1320" cy="260" r="230" fill="none" stroke="#FACC15" stroke-opacity="0.24" stroke-width="3"/>
+  <circle cx="1320" cy="260" r="150" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+  <rect x="96" y="130" rx="8" ry="8" width="240" height="40" fill="#0D061D" fill-opacity="0.7" stroke="#FACC15" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="118" y="156" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#FACC15" letter-spacing="1.4">HOT DEAL</text>
+  <text x="96" y="268" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Cyberpunk 2077 — Night City Awaits</text>
+  <text x="96" y="330" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="500" fill="#DDD6FE">Grab top discounts up to 50% off RRP from trusted sellers</text>
+  <rect x="96" y="388" width="120" height="6" rx="3" fill="#FACC15"/>
+</svg>
