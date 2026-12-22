@@ -6,22 +6,22 @@
 
 ## Current Status
 
-- **Last completed session:** Pre-implementation spec audit & session plan (2026-12-21 – 2026-12-22)
-- **Last verified checks:** N/A (code not scaffolded yet)
+- **Last completed session:** `1C` — Frontend Scaffold & Local Auth UI (2026-12-22)
+- **Last verified checks:** `npm run build` (`tsc -b && vite build`) passed cleanly (106 modules, 0 errors); verified live Vite (`http://localhost:5173/checkout` → `200`) and Laravel (`http://localhost:8000/api/v1/auth/{register,user,logout,login}`) with `Origin: http://localhost:5173`. Note: automated Chrome browser verification was blocked because Chrome remote debugging (`DevToolsActivePort`) is not enabled on the host.
 - **Live URLs:** Frontend: TBD | Backend: TBD
 
 ## Next Session
 
-- **Session:** `1A` — Repo, Docker Postgres, Laravel Setup & Migrations
+- **Session:** `2A` — Production Deploy & Seeding
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `PROJECT_SPEC.md §3`, `DATABASE.md §1–3`, `SECURITY_AND_CHECKOUT.md §1`
-- **Verification:** `docker compose up -d` starts Postgres with `marketplace` + `marketplace_test`; `php artisan migrate:fresh` and `php artisan migrate:fresh --env=testing` (plus `php artisan test` smoke run) pass on Postgres without touching dev DB.
+- **Docs to read:** `AI_WORKLOG.md`, `PROJECT_SPEC.md §3 & §11`, `DATABASE.md §5`, `SECURITY_AND_CHECKOUT.md §1`
+- **Verification:** Running `php artisan db:seed` twice locally produces no duplicates (including banners and offers) and never restocks sold keys; register/login works end-to-end on public Vercel + Render URLs; Neon is seeded.
 
 ## Implementation Status
 
-- [ ] `1A` Repo, Docker Postgres, Laravel 12 + Sanctum setup, all migrations & models
-- [ ] `1B` Backend Auth API (`/register`, `/login`, `/logout`, `/user`) + tests
-- [ ] `1C` Frontend scaffold, API client, auth store, `ProtectedRoute`, Login/Register (local)
+- [x] `1A` Repo, Docker Postgres, Laravel 12 + Sanctum setup, all migrations & models
+- [x] `1B` Backend Auth API (`/register`, `/login`, `/logout`, `/user`) + tests
+- [x] `1C` Frontend scaffold, API client, auth store, `ProtectedRoute`, Login/Register (local)
 - [ ] `2A` Backend `Dockerfile`, deploy Neon/Render/Vercel, verify live auth, seed Neon once
 - [ ] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
 - [ ] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
@@ -37,11 +37,12 @@
 
 *(Update when adding major entrypoints so later sessions avoid repo-wide scans.)*
 
-- **Backend routes / config:** TBD
-- **Backend services / controllers:** TBD
-- **Backend models / migrations:** TBD
-- **Frontend API / stores:** TBD
-- **Frontend shared components:** TBD
+- **Backend routes / config:** `docker-compose.yml`, `docker/postgres/init.sql`, `backend/bootstrap/app.php`, `backend/config/{sanctum,cors}.php`, `backend/app/Providers/AppServiceProvider.php`, `backend/routes/api.php`, `backend/phpunit.xml`, `backend/.env.example`, `backend/.env.testing`, `frontend/.env.example`
+- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/AuthController.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Resources/UserResource.php`
+- **Backend models / migrations:** `backend/app/Models/{User,Platform,Category,Product,Seller,Offer,DigitalKey,Order,OrderItem,HomepageSection,Banner}.php`; `backend/database/migrations/*` (13 migrations: `pg_trgm`, `users`, `platforms`, `categories`, `products`, `sellers`, `offers`, `digital_keys`, `orders`, `order_items`, `homepage_sections`, `banners`, `personal_access_tokens`)
+- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest}.php`
+- **Frontend API / stores:** `frontend/src/api/{client,types}.ts`, `frontend/src/stores/auth.ts`, `frontend/src/lib/{queryClient,utils}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`
+- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`
 
 ## Project Decisions (Locked)
 
@@ -59,6 +60,9 @@
 *(Record any intentional implementation deviation here: what changed, why, and which doc was updated.)*
 
 - 2026-12-22: Finalized spec audit fixes and session-by-session `IMPLEMENTATION_PLAN.md`. Added dedicated Postgres test DB rule (`marketplace_test`), explicit natural-key idempotency rules for all seeders (including `banners` by `position`), deterministic seed `image_url` lock-in during `2A`, and `2B` deploy / optional `2C` split notes.
+- 2026-12-22 (Session 1A): Removed Laravel's unused default `create_cache_table` and `create_jobs_table` migrations since `CACHE_STORE=file` and queues are out of scope (`DATABASE.md §1`). Used `docker/postgres/init.sql` instead of `.sh` to avoid Windows CRLF issues.
+- 2026-12-22 (Session 1B): Normalized auth `email` inputs (`strtolower(trim(...))`) in `RegisterRequest` and `LoginRequest`, and configured `$exceptions->shouldRenderJsonWhen(...)` for `api/*` routes in `bootstrap/app.php` so API errors always return JSON.
+- 2026-12-22 (Session 1C): Added `frontend/src/vite-env.d.ts` for `import.meta.env` and CSS imports under strict TypeScript. Kept `ProtectedRoute` + `LoginPage`/`RegisterPage` redirect validation strictly internal (`startsWith('/') && !startsWith('//')`).
 
 ## Open Issues / Blockers
 
