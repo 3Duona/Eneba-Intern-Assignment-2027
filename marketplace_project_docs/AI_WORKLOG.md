@@ -8,7 +8,7 @@
 
 - **Last completed session:** `2A` — Production Deploy & Seeding (2026-12-22)
 - **Last verified checks:** `php artisan test` passed (`15 passed`, `127 assertions` including `DatabaseSeederTest`); `php artisan migrate:fresh --force` + `php artisan db:seed --force` run twice on local `marketplace` DB produced identical counts (`4` platforms, `6` categories, `4` sellers, `24` products, `71` offers, `282` keys, `3` homepage sections, `3` banners); `npm run build` passed (`106` modules, `dist/images/` contains `24` product + `3` banner SVGs); `docker build` succeeded; Neon seeded once and live register/login/logout/protected-route verified on Vercel + Render.
-- **Live URLs:** Frontend: https://eneba-intern-assignment-git-main-3duonas-projects.vercel.app | Backend: https://marketplace-api.onrender.com
+- **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
