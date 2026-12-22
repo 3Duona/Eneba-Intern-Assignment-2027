@@ -6,13 +6,13 @@
 
 ## Current Status
 
-- **Last completed session:** `2A` — Production Deploy Prep & Idempotent Seeding (2026-12-22; local prep & verification complete, cloud provisioning pending user Neon/Render/Vercel setup)
-- **Last verified checks:** `php artisan test` passed (`15 passed`, `127 assertions` including `DatabaseSeederTest`); `php artisan migrate:fresh --force` + `php artisan db:seed --force` run twice on local `marketplace` DB produced identical counts (`4` platforms, `6` categories, `4` sellers, `24` products, `71` offers, `282` keys, `3` homepage sections, `3` banners); `npm run build` passed (`106` modules, `dist/images/` contains `24` product + `3` banner SVGs).
-- **Live URLs:** Frontend: TBD (Vercel) | Backend: TBD (Render)
+- **Last completed session:** `2A` — Production Deploy & Seeding (2026-12-22)
+- **Last verified checks:** `php artisan test` passed (`15 passed`, `127 assertions` including `DatabaseSeederTest`); `php artisan migrate:fresh --force` + `php artisan db:seed --force` run twice on local `marketplace` DB produced identical counts (`4` platforms, `6` categories, `4` sellers, `24` products, `71` offers, `282` keys, `3` homepage sections, `3` banners); `npm run build` passed (`106` modules, `dist/images/` contains `24` product + `3` banner SVGs); `docker build` succeeded; Neon seeded once and live register/login/logout/protected-route verified on Vercel + Render.
+- **Live URLs:** Frontend: https://eneba-intern-assignment-git-main-3duonas-projects.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `2B` — Catalogue & Search API (after user provisions Neon/Render/Vercel and runs `php artisan db:seed --force` once against Neon)
+- **Session:** `2B` — Catalogue & Search API
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
 - **Docs to read:** `AI_WORKLOG.md`, `API_SPEC.md §1 & §4`, `DATABASE.md §4`
 - **Verification:** `php artisan test` passes search (including typo `"wticher"` and `%` wildcard safety), platform/price filters, price sort, sold-out ordering, inactive `404`, and no-key-leak assertions; push/deploy backend to Render so live `/products` endpoints are ready for `2C`.
@@ -22,7 +22,7 @@
 - [x] `1A` Repo, Docker Postgres, Laravel 12 + Sanctum setup, all migrations & models
 - [x] `1B` Backend Auth API (`/register`, `/login`, `/logout`, `/user`) + tests
 - [x] `1C` Frontend scaffold, API client, auth store, `ProtectedRoute`, Login/Register (local)
-- [x] `2A` Backend `Dockerfile`, idempotent seeders, bundled SVG assets, seeder tests (cloud deploy/Neon seed pending user provisioning)
+- [x] `2A` Backend `Dockerfile`, idempotent seeders, bundled SVG assets, seeder tests, deployed Neon/Render/Vercel, verified live auth, seeded Neon once
 - [ ] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
 - [ ] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
 - [ ] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
@@ -69,7 +69,7 @@
 
 *(Delete once resolved.)*
 
-- Session 2A cloud provisioning (Neon DB, Render Docker service, Vercel frontend, and one-time `php artisan db:seed --force` on Neon) requires user account credentials and must be completed by the user before live URL verification.
+- None.
 
 ## Working Rules for AI Agents
 
