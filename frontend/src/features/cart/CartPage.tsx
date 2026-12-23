@@ -38,7 +38,7 @@ function problemDescription(problem: CartItemProblem | null): string {
 
 function CartSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-busy="true">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6" aria-busy="true">
       <div className="mb-6 h-8 w-48 animate-pulse bg-surface-hover/50" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
@@ -204,7 +204,7 @@ export function CartPage() {
 
   if (offerIds.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
         <EmptyState
           title="Your cart is empty"
           description="Browse digital game keys and add an offer to get started."
@@ -221,7 +221,7 @@ export function CartPage() {
 
   if (previewQuery.isError) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
         <ErrorState
           message={
             previewQuery.error instanceof Error
@@ -243,7 +243,7 @@ export function CartPage() {
   const canProceedToCheckout = availableItems.length > 0 && unavailableItems.length === 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-text md:text-3xl">

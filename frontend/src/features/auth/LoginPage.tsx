@@ -71,7 +71,7 @@ export function LoginPage() {
     : '/register';
 
   return (
-    <div className="flex flex-1 items-center bg-surface-card">
+    <div className="flex w-full flex-1 items-center bg-surface-card">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_420px] lg:gap-12 lg:py-16">
         <div className="space-y-4 text-center lg:text-left">
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-text sm:text-4xl lg:text-5xl">

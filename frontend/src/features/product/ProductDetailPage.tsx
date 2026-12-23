@@ -33,7 +33,7 @@ export function ProductDetailPage() {
   if (productQuery.isError) {
     if (productQuery.error instanceof ApiError && productQuery.error.status === 404) {
       return (
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
           <EmptyState
             title="Product not found"
             description="This product may have been removed or is no longer available."
@@ -45,7 +45,7 @@ export function ProductDetailPage() {
     }
 
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
         <ErrorState
           message={
             productQuery.error instanceof Error
@@ -78,7 +78,7 @@ export function ProductDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-8 sm:px-6">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
         <Link to="/store" className="hover:text-text">

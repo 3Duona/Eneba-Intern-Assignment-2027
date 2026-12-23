@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ApiError, apiRequest } from '@/api/client';
 import type { OrderDetailResponse, OrderSummary, PaginatedResponse } from '@/api/types';
 import { useAuthStore } from '@/stores/auth';
@@ -10,6 +10,7 @@ export function useOrders(page: number) {
     queryKey: ['orders', 'list', userId, page],
     queryFn: () =>
       apiRequest<PaginatedResponse<OrderSummary>>(`/orders?page=${page}&per_page=12`),
+    placeholderData: keepPreviousData,
   });
 }
 

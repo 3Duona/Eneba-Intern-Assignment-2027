@@ -92,7 +92,7 @@ export function HomePage() {
 
   if (isLoading) {
     return (
-      <div>
+      <div className="w-full">
         <BannerSkeleton />
         <ProductCarouselSkeleton band="bg-alt" />
         <ProductCarouselSkeleton band="bg" />
@@ -102,7 +102,7 @@ export function HomePage() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         <ErrorState
           title="Could not load homepage"
           message="We could not reach the marketplace API. Please try again."
@@ -120,7 +120,7 @@ export function HomePage() {
 
   if (supportedSections.length === 0) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         <EmptyState
           title="No featured sections available"
           description="Browse the full catalogue to explore all available digital keys."
@@ -132,7 +132,7 @@ export function HomePage() {
   }
 
   return (
-    <div>
+    <div className="w-full">
       {supportedSections.map((section, index) => {
         const band = index % 2 === 0 ? 'bg' : 'bg-alt';
 

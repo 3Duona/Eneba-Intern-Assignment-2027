@@ -302,7 +302,7 @@ export function StorePage() {
   const sortValue = sort || (q ? '' : 'popular');
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-extrabold tracking-tight text-text md:text-3xl">
@@ -400,7 +400,13 @@ export function StorePage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              <div
+                aria-busy={productsQuery.isFetching}
+                className={cn(
+                  'grid grid-cols-2 gap-3 transition-opacity duration-150 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4',
+                  productsQuery.isPlaceholderData && productsQuery.isFetching && 'opacity-65'
+                )}
+              >
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

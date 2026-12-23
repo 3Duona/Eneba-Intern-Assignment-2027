@@ -29,7 +29,7 @@ export function OrderDetailPage() {
   if (orderQuery.isError) {
     if (orderQuery.error instanceof ApiError && orderQuery.error.status === 404) {
       return (
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+        <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
           <div className="space-y-4 border border-border bg-surface p-6 text-center md:p-8">
             <div className="mx-auto flex h-11 w-11 items-center justify-center border border-border bg-surface-card text-text-muted">
               <PackageX className="h-5 w-5" aria-hidden="true" />
@@ -54,7 +54,7 @@ export function OrderDetailPage() {
     }
 
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
         <ErrorState
           message={
             orderQuery.error instanceof Error
@@ -75,7 +75,7 @@ export function OrderDetailPage() {
   const isPaid = order.status === 'paid';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <Link
           to="/orders"

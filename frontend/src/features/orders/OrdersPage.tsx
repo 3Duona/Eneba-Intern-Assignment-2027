@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useOrders } from '@/features/orders/api';
 import { formatMoney } from '@/lib/formatMoney';
+import { cn } from '@/lib/utils';
 
 function parsePage(value: string | null): number {
   if (!value) return 1;
@@ -40,7 +41,7 @@ export function OrdersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-text md:text-3xl">
@@ -82,7 +83,13 @@ export function OrdersPage() {
               actionTo="/store"
             />
           ) : (
-            <div className="space-y-3">
+            <div
+              aria-busy={ordersQuery.isFetching}
+              className={cn(
+                'space-y-3 transition-opacity duration-150',
+                ordersQuery.isPlaceholderData && ordersQuery.isFetching && 'opacity-65'
+              )}
+            >
               {ordersQuery.data.data.map((order) => (
                 <Link
                   key={order.id}

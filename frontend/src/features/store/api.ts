@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiRequest } from '@/api/client';
 import type { FiltersResponse, PaginatedResponse, ProductSummary } from '@/api/types';
 
@@ -35,6 +35,7 @@ export function useProducts(params: ProductQueryParams) {
   return useQuery({
     queryKey: ['products', params],
     queryFn: () => fetchProducts(params),
+    placeholderData: keepPreviousData,
   });
 }
 

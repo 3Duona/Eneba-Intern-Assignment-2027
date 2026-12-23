@@ -1,6 +1,9 @@
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
+    <div
+      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
+      aria-busy="true"
+    >
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
@@ -48,7 +51,7 @@ export function OfferListSkeleton({ count = 3 }: { count?: number }) {
 
 export function ProductDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-busy="true">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6" aria-busy="true">
       <div className="mb-6 h-4 w-64 animate-pulse bg-surface-hover/50" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_320px]">
         <div className="aspect-[3/4] w-full max-w-[220px] animate-pulse bg-surface-hover/50" />
@@ -110,7 +113,7 @@ export function OrdersListSkeleton({ count = 4 }: { count?: number }) {
 
 export function OrderDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6" aria-busy="true">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6" aria-busy="true">
       <div className="h-4 w-28 animate-pulse bg-surface-hover/50" />
       <div className="space-y-4 border border-border bg-surface p-5 md:p-6">
         <div className="flex items-center justify-between gap-4">
