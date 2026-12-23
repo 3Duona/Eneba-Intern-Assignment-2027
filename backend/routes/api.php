@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\FilterController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\ProductController;
@@ -28,4 +29,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/filters', [FilterController::class, 'index']);
 
     Route::post('/cart/preview', [CartController::class, 'preview']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
+    });
 });

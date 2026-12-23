@@ -31,5 +31,15 @@ class AppServiceProvider extends ServiceProvider
                     ], 429, $headers);
                 });
         });
+
+        RateLimiter::for('checkout', function (Request $request) {
+            return Limit::perMinute(10)
+                ->by((string) ($request->user()?->id ?? $request->ip()))
+                ->response(function (Request $request, array $headers) {
+                    return response()->json([
+                        'message' => 'Too many requests.',
+                    ], 429, $headers);
+                });
+        });
     }
 }
