@@ -3,24 +3,34 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong disabled:pointer-events-none cursor-pointer',
   {
     variants: {
       variant: {
-        default: 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90',
-        secondary: 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-slate-200',
-        outline: 'border border-[var(--border)] bg-transparent hover:bg-[var(--secondary)]',
-        ghost: 'hover:bg-[var(--secondary)]',
-        destructive: 'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90',
+        primary:
+          'bg-accent text-accent-foreground hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-accent-foreground/70',
+        default:
+          'bg-accent text-accent-foreground hover:bg-accent-hover disabled:bg-accent-disabled disabled:text-accent-foreground/70',
+        outline:
+          'bg-transparent border border-border-strong text-text hover:bg-text/10 disabled:opacity-50',
+        secondary:
+          'bg-surface text-text border border-border hover:bg-surface-hover disabled:opacity-50',
+        ghost:
+          'bg-transparent text-text-subtle hover:bg-text/10 hover:text-text disabled:opacity-50',
+        danger:
+          'bg-danger/15 border border-danger text-danger hover:bg-danger/25 disabled:opacity-50',
+        destructive:
+          'bg-danger/15 border border-danger text-danger hover:bg-danger/25 disabled:opacity-50',
       },
       size: {
-        default: 'h-10 px-4 py-2',
+        default: 'h-10 px-5 text-sm',
         sm: 'h-8 px-3 text-xs',
-        lg: 'h-11 px-6',
+        lg: 'h-11 px-6 text-base',
+        icon: 'h-10 w-10 p-0',
       },
     },
     defaultVariants: {
-      variant: 'default',
+      variant: 'primary',
       size: 'default',
     },
   }

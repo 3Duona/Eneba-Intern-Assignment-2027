@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
+@theme {
+  /* Surfaces */
+  --color-bg: #4618AC;
+  --color-bg-alt: #311178;
+  --color-surface: #351183;
+  --color-surface-card: #1F0A4D;
+  --color-surface-elevated: #5825CC;
+  --color-surface-input: #2F0F73;
+  --color-surface-input-alt: #3D1596;
+  --color-surface-hover: #3D1596;
+  --color-footer: #150733;
+
+  /* Borders */
+  --color-border: #5930B4;
+  --color-border-strong: #FFFFFF;
+  --color-border-card: #63E3C2;
+
+  /* Text */
+  --color-text: #FFFFFF;
+  --color-text-muted: #B3AAC9;
+  --color-text-placeholder: #A994D9;
+  --color-text-subtle: #DCD8E6;
+
+  /* Accents & Status */
+  --color-accent: #FAD318;
+  --color-accent-hover: #FFE047;
+  --color-accent-foreground: #1F0A4D;
+  --color-accent-disabled: #98724E;
+  --color-mint: #63E3C2;
+  --color-region: #23C299;
+  --color-discount: #84E916;
+  --color-success: #23C299;
+  --color-danger: #FF3860;
+  --color-warning: #FDBF45;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Sharp Eneba Radii */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --primary: #4618ac;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #4618ac;
-  --radius: 0.5rem;
+  --background: #4618AC;
+  --foreground: #FFFFFF;
+  --card: #351183;
+  --card-foreground: #FFFFFF;
+  --popover: #5825CC;
+  --popover-foreground: #FFFFFF;
+  --primary: #FAD318;
+  --primary-foreground: #1F0A4D;
+  --secondary: #311178;
+  --secondary-foreground: #FFFFFF;
+  --muted: #2F0F73;
+  --muted-foreground: #B3AAC9;
+  --destructive: #FF3860;
+  --destructive-foreground: #FFFFFF;
+  --border: #5930B4;
+  --input: #5930B4;
+  --ring: #FFFFFF;
+  --radius: 0px;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }

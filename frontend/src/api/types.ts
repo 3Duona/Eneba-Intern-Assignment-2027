@@ -20,3 +20,81 @@ export interface ApiErrorPayload {
   errors?: Record<string, string[]>;
   data?: unknown;
 }
+
+export interface Money {
+  amount_cents: number;
+  currency: string;
+}
+
+export interface Platform {
+  slug: string;
+  name: string;
+}
+
+export interface Category {
+  slug: string;
+  name: string;
+}
+
+export interface Seller {
+  id: number;
+  name: string;
+}
+
+export interface ProductSummary {
+  id: number;
+  slug: string;
+  title: string;
+  platform: Platform;
+  image_url: string | null;
+  lowest_price: Money | null;
+  list_price: Money;
+  discount_percent: number | null;
+  in_stock: boolean;
+}
+
+export interface Offer {
+  id: number;
+  seller: Seller;
+  price: Money;
+  region: string;
+  in_stock: boolean;
+}
+
+export interface ProductDetail {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  image_url: string | null;
+  platform: Platform;
+  category: Category;
+  list_price: Money;
+  offers: Offer[];
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
+export interface FiltersResponse {
+  data: {
+    platforms: Platform[];
+    price_range: {
+      min_cents: number;
+      max_cents: number;
+    };
+  };
+}
+
+export interface ProductDetailResponse {
+  data: ProductDetail;
+}

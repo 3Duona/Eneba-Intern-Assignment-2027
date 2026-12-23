@@ -6,16 +6,16 @@
 
 ## Current Status
 
-- **Last completed session:** `2B` — Catalogue & Search API (2026-12-23)
-- **Last verified checks:** `php artisan test` passed (`22 passed`, `230 assertions` including `CatalogueTest`: paginated `/products`, typo search `"wticher"`, `%`/`_`/`\` wildcard safety, platform/price filters, `popular`/`price_asc`/`price_desc` sorting, sold-out last, `/products/{slug}` active offers & `404` for inactive/missing, `/filters` price range, and no-key-leak assertions). Pending user commit/push to deploy updated backend to Render before Session `2C`.
+- **Last completed session:** `2C` — Style Tokens, Shared Components, Store & Product Pages (2026-12-23)
+- **Last verified checks:** `npm run build` (`tsc -b && vite build`) passed in 4.07s (0 errors, `dist/assets/index-HGYb6Vmf.css` 29.95 kB, `dist/assets/index-Bs1AdwxP.js` 446.72 kB). Browser visual sanity check could not run because Chrome remote debugging (`DevToolsActivePort`) was not active. Pending user commit/push to deploy 2B + 2C to Render/Vercel and manual browser check.
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `2C` — Style Tokens, Shared Components, Store & Product Pages
+- **Session:** `3A` — Homepage Backend & UI
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `STYLE_GUIDE.md`, `FRONTEND.md §5–6`, `API_SPEC.md §4`
-- **Verification:** `npm run build` passes; header typo search, store filters/sorting/URL refresh, and product offer comparison work locally and on production (after push) and follow `STYLE_GUIDE.md`; `AI_WORKLOG.md` updated.
+- **Docs to read:** `AI_WORKLOG.md`, `PROJECT_SPEC.md §8`, `API_SPEC.md §3`, `DATABASE.md §4`, `FRONTEND.md §5`, `STYLE_GUIDE.md §5–6`
+- **Verification:** `php artisan test` and `npm run build` pass; homepage loads layout and all 3 blocks from the API with no hardcoded content; `AI_WORKLOG.md` updated.
 
 ## Implementation Status
 
@@ -24,7 +24,7 @@
 - [x] `1C` Frontend scaffold, API client, auth store, `ProtectedRoute`, Login/Register (local)
 - [x] `2A` Backend `Dockerfile`, idempotent seeders, bundled SVG assets, seeder tests, deployed Neon/Render/Vercel, verified live auth, seeded Neon once
 - [x] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
-- [ ] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
+- [x] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
 - [ ] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
 - [ ] `3B` Cart preview API (`/cart/preview`) + tests + Cart store & Cart page
 - [ ] `4A` Checkout backend (`CheckoutService`, `MockPaymentService`) + concurrency/idempotency tests
@@ -41,8 +41,9 @@
 - **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource}.php`, `backend/app/Support/Money.php`
 - **Backend models / migrations / seeders:** `backend/app/Models/{User,Platform,Category,Product,Seller,Offer,DigitalKey,Order,OrderItem,HomepageSection,Banner}.php`; `backend/database/migrations/*` (13 migrations); `backend/database/seeders/{DatabaseSeeder,PlatformSeeder,CategorySeeder,SellerSeeder,ProductSeeder,OfferAndKeySeeder,HomepageSeeder}.php`
 - **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest}.php`
-- **Frontend API / stores / assets:** `frontend/src/api/{client,types}.ts`, `frontend/src/stores/auth.ts`, `frontend/src/lib/{queryClient,utils}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
-- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`
+- **Frontend API / stores / assets:** `frontend/index.html`, `frontend/src/index.css`, `frontend/src/api/{client,types}.ts`, `frontend/src/stores/auth.ts`, `frontend/src/lib/{queryClient,utils,formatMoney}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
+- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,LoadingState,ErrorState,EmptyState}.tsx`
+- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`
 
 ## Project Decisions (Locked)
 
@@ -65,6 +66,7 @@
 - 2026-12-22 (Session 1C): Added `frontend/src/vite-env.d.ts` for `import.meta.env` and CSS imports under strict TypeScript. Kept `ProtectedRoute` + `LoginPage`/`RegisterPage` redirect validation strictly internal (`startsWith('/') && !startsWith('//')`).
 - 2026-12-22 (Session 2A): Added `backend/Dockerfile` (`php:8.3-apache`, `pdo_pgsql`, `migrate --force` + `config:cache` + `route:cache` in `entrypoint.sh`, never `db:seed`) and `DB_SSLMODE` support in `backend/config/database.php`. Locked deterministic bundled SVG cover/banner paths (`/images/products/<slug>.svg`, `/images/banners/banner-{1..3}.svg`) in `frontend/public/images/` and `OfferAndKeySeeder` (`stardew-valley-switch` has 1 offer with 1 key for sold-out demo; keys seeded only when `digitalKeys()->count() === 0`).
 - 2026-12-23 (Session 2B): Added `Product::scopeWithPurchasableLowestPrice()` using `leftJoinSub` over active in-stock offers so pagination counts remain exact. Used `ESCAPE '!'` (escaping `!`, `%`, `_`) in `ILIKE` queries to avoid PDO `pgsql` backslash-quote parsing errors (`HY093`).
+- 2026-12-23 (Session 2C): Configured Tailwind v4 `@theme` dark-purple tokens (`#4618AC` canvas, `#1F0A4D` cards, `#63E3C2` card border, `#FAD318` primary CTA, `rounded-none` geometry) and Google Fonts (`Plus Jakarta Sans` + `JetBrains Mono`) using the `KeyVault` brand name. Added `primary`/`danger` aliases alongside `default`/`destructive` in `button.tsx` so existing auth pages inherit the dark-purple styling without edits. Clicking "Add to cart" on `/products/:slug` shows an inline notice until Session `3B` wires the Zustand cart store.
 
 ## Open Issues / Blockers
 
