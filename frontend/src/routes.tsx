@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/auth/api';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
 import { RegisterPage } from '@/features/auth/RegisterPage';
+import { CartPage } from '@/features/cart/CartPage';
 import { HomePage } from '@/features/home/HomePage';
 import { ProductDetailPage } from '@/features/product/ProductDetailPage';
 import { StorePage } from '@/features/store/StorePage';
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductDetailPage /> },
+      { path: '/cart', element: <CartPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       {

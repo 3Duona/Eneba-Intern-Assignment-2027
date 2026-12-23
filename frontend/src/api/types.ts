@@ -125,3 +125,25 @@ export interface BannerBlockResponse {
 export interface ProductListResponse {
   data: ProductSummary[];
 }
+
+export type CartItemProblem = 'not_found' | 'inactive' | 'out_of_stock';
+
+export interface CartPreviewItem {
+  offer_id: number;
+  product_slug: string | null;
+  product_title: string | null;
+  image_url: string | null;
+  platform: string | null;
+  seller_name: string | null;
+  region: string | null;
+  price: Money | null;
+  available: boolean;
+  problem: CartItemProblem | null;
+}
+
+export interface CartPreviewResponse {
+  data: {
+    items: CartPreviewItem[];
+    total: Money;
+  };
+}

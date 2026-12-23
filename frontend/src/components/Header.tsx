@@ -5,6 +5,7 @@ import { LogOut, Package, Search, ShoppingCart, User as UserIcon, X } from 'luci
 import { Button } from '@/components/ui/button';
 import { logoutRequest } from '@/features/auth/api';
 import { useAuthStore } from '@/stores/auth';
+import { useCartStore } from '@/stores/cart';
 
 const QUICK_NAV_LINKS = [
   { label: 'Store', to: '/store' },
@@ -28,8 +29,7 @@ export function Header() {
   const [searchTerm, setSearchTerm] = useState(urlQuery);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Cart store will be wired in Session 3B; keep badge hidden when count === 0.
-  const cartCount = 0;
+  const cartCount = useCartStore((state) => state.offerIds.length);
 
   useEffect(() => {
     if (location.pathname === '/store') {
@@ -126,7 +126,7 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Link
             to="/cart"
-            aria-label="Shopping cart"
+            aria-label={cartCount > 0 ? `Shopping cart (${cartCount} items)` : 'Shopping cart'}
             className="relative flex h-10 w-10 items-center justify-center border border-border text-text hover:border-border-strong hover:bg-text/10"
           >
             <ShoppingCart className="h-4 w-4" aria-hidden="true" />

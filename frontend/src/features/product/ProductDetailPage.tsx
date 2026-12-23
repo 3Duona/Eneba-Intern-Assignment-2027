@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2, Globe, KeyRound, Layers, Monitor, ShoppingCart, Tag } from 'lucide-react';
+import { Check, CheckCircle2, Globe, KeyRound, Layers, Monitor, ShoppingCart, Tag } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -10,11 +10,17 @@ import { PriceTag } from '@/components/PriceTag';
 import { ProductImage } from '@/components/ProductImage';
 import { Button } from '@/components/ui/button';
 import { useProduct } from '@/features/product/api';
+import { useCartStore } from '@/stores/cart';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const productQuery = useProduct(slug);
-  const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const offerIds = useCartStore((state) => state.offerIds);
+  const addOffer = useCartStore((state) => state.addOffer);
+  const [cartNotice, setCartNotice] = useState<{
+    tone: 'success' | 'info' | 'danger';
+    message: string;
+  } | null>(null);
 
   if (productQuery.isLoading) {
     return <ProductDetailSkeleton />;
@@ -54,11 +60,17 @@ export function ProductDetailPage() {
   }
 
   const bestOffer = product.offers.find((offer) => offer.in_stock) ?? null;
+  const bestOfferInCart = bestOffer ? offerIds.includes(bestOffer.id) : false;
 
   function handleAddToCart(offerId: number) {
-    setCartNotice(
-      `Offer #${offerId} selected — cart persistence and /cart preview will be enabled in Session 3B.`
-    );
+    const result = addOffer(offerId);
+    if (result === 'added') {
+      setCartNotice({ tone: 'success', message: 'Added to cart.' });
+    } else if (result === 'exists') {
+      setCartNotice({ tone: 'info', message: 'Already in cart.' });
+    } else {
+      setCartNotice({ tone: 'danger', message: 'Cart is full (max 20 items).' });
+    }
   }
 
   return (
@@ -169,15 +181,28 @@ export function ProductDetailPage() {
                 <span>In stock • {bestOffer.region} activation</span>
               </div>
 
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full"
-                onClick={() => handleAddToCart(bestOffer.id)}
-              >
-                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                Add to cart
-              </Button>
+              {bestOfferInCart ? (
+                <Link to="/cart" className="block">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full border-success text-success hover:bg-success/10"
+                  >
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    In cart — View cart
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => handleAddToCart(bestOffer.id)}
+                >
+                  <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                  Add to cart
+                </Button>
+              )}
 
               {product.offers.length > 1 && (
                 <a
@@ -210,9 +235,18 @@ export function ProductDetailPage() {
       {cartNotice && (
         <div
           role="status"
-          className="border border-mint/60 bg-surface-card px-4 py-3 text-sm text-text"
+          className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm text-text ${
+            cartNotice.tone === 'danger'
+              ? 'border-danger bg-danger/10'
+              : cartNotice.tone === 'success'
+                ? 'border-success/70 bg-surface-card'
+                : 'border-mint/60 bg-surface-card'
+          }`}
         >
-          {cartNotice}
+          <span>{cartNotice.message}</span>
+          <Link to="/cart" className="text-xs font-bold uppercase tracking-wider text-accent hover:underline">
+            View cart
+          </Link>
         </div>
       )}
 
@@ -239,6 +273,7 @@ export function ProductDetailPage() {
                 offer={offer}
                 listPriceCents={product.list_price.amount_cents}
                 featured={bestOffer?.id === offer.id}
+                inCart={offerIds.includes(offer.id)}
                 onAddToCart={handleAddToCart}
               />
             ))}
