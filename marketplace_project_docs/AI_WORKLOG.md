@@ -77,4 +77,5 @@
 2. Implement only the current session's scope; do not expand scope or rewrite unrelated working files.
 3. Follow `STYLE_GUIDE.md` (theme tokens only, reuse shared components, never use `dangerouslySetInnerHTML`).
 4. Run all session Verification commands and report actual results honestly; never claim completion without running them.
-5. Update this file in place before finishing (`Current Status`, `Next Session`, checklist, `Key Files Map`, `Technical Decisions`, `Open Issues`).
+5. For UI sessions (`2C`, `3A`, `3B`, `4B`, `5A`, `5B`), run one quick browser visual sanity check at desktop and `360px` mobile widths before finishing to catch overflow, clipping, misalignment, or broken assets (save full visual polish for `5B`; skip on backend-only sessions).
+6. Update this file in place before finishing (`Current Status`, `Next Session`, checklist, `Key Files Map`, `Technical Decisions`, `Open Issues`).
