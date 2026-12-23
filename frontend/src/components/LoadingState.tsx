@@ -69,3 +69,50 @@ export function ProductDetailSkeleton() {
     </div>
   );
 }
+
+export function BannerSkeleton() {
+  return (
+    <section className="bg-bg py-6 md:py-8" aria-busy="true">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="min-h-[260px] w-full animate-pulse border border-border bg-surface-hover/50 md:min-h-[360px]" />
+      </div>
+    </section>
+  );
+}
+
+export function ProductCarouselSkeleton({
+  band = 'bg-alt',
+  count = 5,
+}: {
+  band?: 'bg' | 'bg-alt';
+  count?: number;
+}) {
+  return (
+    <section
+      className={band === 'bg-alt' ? 'bg-bg-alt py-8 md:py-10' : 'bg-bg py-8 md:py-10'}
+      aria-busy="true"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mb-4 h-7 w-48 animate-pulse bg-surface-hover/50" />
+        <div className="flex gap-4 overflow-hidden pb-2">
+          {Array.from({ length: count }).map((_, index) => (
+            <div
+              key={index}
+              className="flex w-[168px] shrink-0 flex-col overflow-hidden border border-border bg-surface-card sm:w-[210px] lg:w-[228px]"
+            >
+              <div className="aspect-[3/4] w-full animate-pulse bg-surface-hover/50" />
+              <div className="space-y-2 p-3">
+                <div className="h-4 w-5/6 animate-pulse bg-surface-hover/50" />
+                <div className="h-4 w-2/3 animate-pulse bg-surface-hover/50" />
+                <div className="h-3 w-1/3 animate-pulse bg-surface-hover/50" />
+                <div className="pt-2">
+                  <div className="h-6 w-1/2 animate-pulse bg-surface-hover/50" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

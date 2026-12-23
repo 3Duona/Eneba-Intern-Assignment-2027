@@ -6,16 +6,16 @@
 
 ## Current Status
 
-- **Last completed session:** `2C` — Style Tokens, Shared Components, Store & Product Pages (2026-12-23)
-- **Last verified checks:** `npm run build` (`tsc -b && vite build`) passed in 4.07s (0 errors, `dist/assets/index-HGYb6Vmf.css` 29.95 kB, `dist/assets/index-Bs1AdwxP.js` 446.72 kB). Browser visual sanity check could not run because Chrome remote debugging (`DevToolsActivePort`) was not active. Pending user commit/push to deploy 2B + 2C to Render/Vercel and manual browser check.
+- **Last completed session:** `3A` — Homepage Backend & UI (2026-12-23)
+- **Last verified checks:** `php artisan test` passed (`26 passed, 269 assertions` in 4.65s, including 4 `HomeTest` feature tests against `marketplace_test`); `npm run build` (`tsc -b && vite build`) passed in 2.62s (0 errors, `dist/assets/index-CIHtWB-i.css` 34.11 kB, `dist/assets/index-Yc_lQs2C.js` 453.88 kB). Browser visual check not run in this turn; pending user push/deploy and manual browser check.
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `3A` — Homepage Backend & UI
+- **Session:** `3B` — Cart Preview API & Cart UI
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `PROJECT_SPEC.md §8`, `API_SPEC.md §3`, `DATABASE.md §4`, `FRONTEND.md §5`, `STYLE_GUIDE.md §5–6`
-- **Verification:** `php artisan test` and `npm run build` pass; homepage loads layout and all 3 blocks from the API with no hardcoded content; `AI_WORKLOG.md` updated.
+- **Docs to read:** `AI_WORKLOG.md`, `API_SPEC.md §5 (preview)`, `FRONTEND.md §4–5`
+- **Verification:** `php artisan test` and `npm run build` pass; cart persists across refresh, displays current backend prices, and flags/removes unavailable items; `AI_WORKLOG.md` updated.
 
 ## Implementation Status
 
@@ -25,7 +25,7 @@
 - [x] `2A` Backend `Dockerfile`, idempotent seeders, bundled SVG assets, seeder tests, deployed Neon/Render/Vercel, verified live auth, seeded Neon once
 - [x] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
 - [x] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
-- [ ] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
+- [x] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
 - [ ] `3B` Cart preview API (`/cart/preview`) + tests + Cart store & Cart page
 - [ ] `4A` Checkout backend (`CheckoutService`, `MockPaymentService`) + concurrency/idempotency tests
 - [ ] `4B` Checkout UI (fake card form, `checkoutToken`, `402`/`409` handling)
@@ -38,12 +38,12 @@
 *(Update when adding major entrypoints so later sessions avoid repo-wide scans.)*
 
 - **Backend routes / config:** `docker-compose.yml`, `docker/postgres/init.sql`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/docker/entrypoint.sh`, `backend/bootstrap/app.php`, `backend/config/{sanctum,cors,database}.php`, `backend/app/Providers/AppServiceProvider.php`, `backend/routes/api.php`, `backend/phpunit.xml`, `backend/.env.example`, `backend/.env.testing`, `frontend/.env.example`
-- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource}.php`, `backend/app/Support/Money.php`
+- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController,HomeController}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource,HomepageSectionResource,BannerResource}.php`, `backend/app/Support/Money.php`
 - **Backend models / migrations / seeders:** `backend/app/Models/{User,Platform,Category,Product,Seller,Offer,DigitalKey,Order,OrderItem,HomepageSection,Banner}.php`; `backend/database/migrations/*` (13 migrations); `backend/database/seeders/{DatabaseSeeder,PlatformSeeder,CategorySeeder,SellerSeeder,ProductSeeder,OfferAndKeySeeder,HomepageSeeder}.php`
-- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest}.php`
+- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest,HomeTest}.php`
 - **Frontend API / stores / assets:** `frontend/index.html`, `frontend/src/index.css`, `frontend/src/api/{client,types}.ts`, `frontend/src/stores/auth.ts`, `frontend/src/lib/{queryClient,utils,formatMoney}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
-- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,LoadingState,ErrorState,EmptyState}.tsx`
-- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`
+- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,BannerBlock,ProductCarousel,LoadingState,ErrorState,EmptyState}.tsx`
+- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/home/{api,HomePage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`
 
 ## Project Decisions (Locked)
 
@@ -67,6 +67,7 @@
 - 2026-12-22 (Session 2A): Added `backend/Dockerfile` (`php:8.3-apache`, `pdo_pgsql`, `migrate --force` + `config:cache` + `route:cache` in `entrypoint.sh`, never `db:seed`) and `DB_SSLMODE` support in `backend/config/database.php`. Locked deterministic bundled SVG cover/banner paths (`/images/products/<slug>.svg`, `/images/banners/banner-{1..3}.svg`) in `frontend/public/images/` and `OfferAndKeySeeder` (`stardew-valley-switch` has 1 offer with 1 key for sold-out demo; keys seeded only when `digitalKeys()->count() === 0`).
 - 2026-12-23 (Session 2B): Added `Product::scopeWithPurchasableLowestPrice()` using `leftJoinSub` over active in-stock offers so pagination counts remain exact. Used `ESCAPE '!'` (escaping `!`, `%`, `_`) in `ILIKE` queries to avoid PDO `pgsql` backslash-quote parsing errors (`HY093`).
 - 2026-12-23 (Session 2C): Configured Tailwind v4 `@theme` dark-purple tokens (`#4618AC` canvas, `#1F0A4D` cards, `#63E3C2` card border, `#FAD318` primary CTA, `rounded-none` geometry) and Google Fonts (`Plus Jakarta Sans` + `JetBrains Mono`) using the `KeyVault` brand name. Added `primary`/`danger` aliases alongside `default`/`destructive` in `button.tsx` so existing auth pages inherit the dark-purple styling without edits. Clicking "Add to cart" on `/products/:slug` shows an inline notice until Session `3B` wires the Zustand cart store.
+- 2026-12-23 (Session 3A): `BannerResource` returns `product_slug: null` when the linked product is inactive so banner CTAs safely fall back to `/store` instead of hitting a 404 product page. `HomePage` renders supported block types (`banner`, `product_carousel`) in API order with alternating `bg` / `bg-alt` bands, independent loading/error states, empty-block hiding, and silent ignoring of unknown block types.
 
 ## Open Issues / Blockers
 

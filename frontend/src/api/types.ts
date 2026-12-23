@@ -98,3 +98,30 @@ export interface FiltersResponse {
 export interface ProductDetailResponse {
   data: ProductDetail;
 }
+
+export interface HomepageSection {
+  key: string;
+  type: string;
+  title: string;
+}
+
+export interface HomeLayoutResponse {
+  data: HomepageSection[];
+}
+
+export interface BannerItem {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  image_url: string;
+  cta_label: string;
+  product_slug: string | null;
+}
+
+export interface BannerBlockResponse {
+  data: BannerItem[];
+}
+
+export interface ProductListResponse {
+  data: ProductSummary[];
+}

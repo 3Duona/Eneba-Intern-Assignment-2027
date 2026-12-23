@@ -2,10 +2,16 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FilterController;
+use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/home/banner', [HomeController::class, 'banner']);
+    Route::get('/home/best-sellers', [HomeController::class, 'bestSellers']);
+    Route::get('/home/deals', [HomeController::class, 'deals']);
+
     Route::prefix('auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
