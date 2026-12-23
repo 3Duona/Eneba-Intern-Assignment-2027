@@ -19,7 +19,7 @@ function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <Header />
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
       <Footer />

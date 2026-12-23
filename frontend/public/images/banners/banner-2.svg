@@ -5,18 +5,23 @@
       <stop offset="60%" stop-color="#14082E"/>
       <stop offset="100%" stop-color="#0C051C"/>
     </linearGradient>
-    <radialGradient id="glow" cx="82%" cy="35%" r="55%">
-      <stop offset="0%" stop-color="#23D2AA" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#23D2AA" stop-opacity="0"/>
+    <radialGradient id="glow" cx="80%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#63E3C2" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#63E3C2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="20%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#5825CC" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#5825CC" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1600" height="600" fill="url(#bg)"/>
   <rect width="1600" height="600" fill="url(#glow)"/>
-  <circle cx="1320" cy="260" r="230" fill="none" stroke="#23D2AA" stroke-opacity="0.24" stroke-width="3"/>
-  <circle cx="1320" cy="260" r="150" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
-  <rect x="96" y="130" rx="8" ry="8" width="240" height="40" fill="#0D061D" fill-opacity="0.7" stroke="#23D2AA" stroke-opacity="0.75" stroke-width="1.5"/>
-  <text x="118" y="156" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#23D2AA" letter-spacing="1.4">BEST SELLER</text>
-  <text x="96" y="268" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF" letter-spacing="-1">The Witcher 3: Wild Hunt</text>
-  <text x="96" y="330" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="500" fill="#DDD6FE">Complete your RPG library with instant key activation</text>
-  <rect x="96" y="388" width="120" height="6" rx="3" fill="#23D2AA"/>
+  <rect width="1600" height="600" fill="url(#glow2)"/>
+  <circle cx="1290" cy="270" r="245" fill="none" stroke="#63E3C2" stroke-opacity="0.28" stroke-width="3"/>
+  <circle cx="1290" cy="270" r="175" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="1290" cy="270" r="105" fill="#63E3C2" fill-opacity="0.08" stroke="#63E3C2" stroke-opacity="0.32" stroke-width="2"/>
+  <rect x="1155" y="135" width="270" height="270" fill="none" stroke="#FAD318" stroke-opacity="0.14" stroke-width="2" transform="rotate(20 1290 270)"/>
+  <rect x="1220" y="200" width="140" height="140" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2" transform="rotate(45 1290 270)"/>
+  <path d="M980 600 L1290 0 L1340 0 L1030 600 Z" fill="#FFFFFF" fill-opacity="0.03"/>
+  <path d="M1080 600 L1390 0 L1415 0 L1105 600 Z" fill="#63E3C2" fill-opacity="0.05"/>
 </svg>

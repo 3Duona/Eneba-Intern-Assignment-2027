@@ -22,7 +22,7 @@ export function BannerBlock({ banners, sectionTitle, band = 'bg' }: BannerBlockP
   const safeIndex = activeIndex < banners.length ? activeIndex : 0;
   const active = banners[safeIndex];
   const ctaTo = active.product_slug ? `/products/${active.product_slug}` : '/store';
-  const hasFailedImage = Boolean(failedImages[active.image_url]);
+  const hasFailedImage = !active.image_url || Boolean(failedImages[active.image_url]);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + banners.length) % banners.length);
@@ -63,7 +63,12 @@ export function BannerBlock({ banners, sectionTitle, band = 'bg' }: BannerBlockP
             className="absolute inset-0 bg-gradient-to-r from-footer/90 via-footer/55 to-transparent"
           />
 
-          <div className="relative z-10 flex min-h-[260px] flex-col justify-end p-6 sm:p-8 md:min-h-[360px] md:max-w-xl md:justify-center md:p-10">
+          <div
+            className={cn(
+              'relative z-10 flex min-h-[260px] flex-col p-6 sm:p-8 md:min-h-[360px] md:max-w-xl md:justify-center md:p-10',
+              banners.length > 1 ? 'justify-center pb-16 sm:pb-16 md:pb-12' : 'justify-end'
+            )}
+          >
             <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-text md:text-3xl">
               {active.title}
             </h1>

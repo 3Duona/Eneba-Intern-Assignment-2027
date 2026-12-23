@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 import type { CartItemProblem, CartPreviewItem } from '@/api/types';
+import { CheckoutStepper } from '@/components/CheckoutStepper';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { ProductImage } from '@/components/ProductImage';
@@ -39,7 +40,7 @@ function CartSkeleton() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-busy="true">
       <div className="mb-6 h-8 w-48 animate-pulse bg-surface-hover/50" />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           {Array.from({ length: 2 }).map((_, index) => (
             <div
@@ -55,7 +56,7 @@ function CartSkeleton() {
             </div>
           ))}
         </div>
-        <div className="h-60 animate-pulse border border-border bg-surface-elevated p-5" />
+        <div className="h-60 animate-pulse border border-border bg-surface p-5" />
       </div>
     </div>
   );
@@ -243,7 +244,7 @@ export function CartPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-text md:text-3xl">
             Shopping Cart
@@ -252,12 +253,15 @@ export function CartPage() {
             {offerIds.length} {offerIds.length === 1 ? 'item' : 'items'} in your cart
           </p>
         </div>
-        <Link
-          to="/store"
-          className="text-xs font-bold uppercase tracking-wider text-accent hover:underline"
-        >
-          Continue shopping
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <CheckoutStepper activeStep={1} />
+          <Link
+            to="/store"
+            className="text-xs font-bold uppercase tracking-wider text-accent hover:underline"
+          >
+            Continue shopping
+          </Link>
+        </div>
       </div>
 
       {unavailableItems.length > 0 && (
@@ -285,14 +289,14 @@ export function CartPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3">
           {items.map((item) => (
             <CartItemRow key={item.offer_id} item={item} onRemove={removeOffer} />
           ))}
         </div>
 
-        <aside className="space-y-4 border border-border bg-surface-elevated p-5 lg:sticky lg:top-32">
+        <aside className="space-y-4 border border-border bg-surface p-5 lg:sticky lg:top-32">
           <div className="flex items-center gap-2 border-b border-border/50 pb-3">
             <ShoppingBag className="h-4 w-4 text-mint" aria-hidden="true" />
             <h2 className="text-base font-bold text-text">Order Summary</h2>

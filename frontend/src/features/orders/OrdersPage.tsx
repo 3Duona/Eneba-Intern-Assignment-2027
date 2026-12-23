@@ -36,6 +36,7 @@ export function OrdersPage() {
       next.set('page', String(nextPage));
     }
     setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   return (

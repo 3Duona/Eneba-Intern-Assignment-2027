@@ -70,9 +70,12 @@ export function ProductDetailSkeleton() {
   );
 }
 
-export function BannerSkeleton() {
+export function BannerSkeleton({ band = 'bg' }: { band?: 'bg' | 'bg-alt' }) {
   return (
-    <section className="bg-bg py-6 md:py-8" aria-busy="true">
+    <section
+      className={band === 'bg-alt' ? 'bg-bg-alt py-6 md:py-8' : 'bg-bg py-6 md:py-8'}
+      aria-busy="true"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="min-h-[260px] w-full animate-pulse border border-border bg-surface-hover/50 md:min-h-[360px]" />
       </div>

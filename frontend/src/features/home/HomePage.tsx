@@ -23,7 +23,7 @@ function HomeBannerSection({
   const { data, isLoading, isError, refetch } = useBannerBlock(section.key);
 
   if (isLoading) {
-    return <BannerSkeleton />;
+    return <BannerSkeleton band={band} />;
   }
 
   if (isError) {

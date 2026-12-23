@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Check, CreditCard, Lock, ShieldAlert, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CreditCard, Lock, ShieldAlert, ShoppingBag } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import type { CartItemProblem, CartPreviewItem } from '@/api/types';
+import { CheckoutStepper } from '@/components/CheckoutStepper';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { ProductImage } from '@/components/ProductImage';
@@ -51,40 +52,6 @@ function CheckoutSkeleton() {
         <div className="h-72 animate-pulse border border-border bg-surface p-5" />
       </div>
     </div>
-  );
-}
-
-function CheckoutStepper() {
-  return (
-    <nav aria-label="Checkout progress" className="flex flex-wrap items-center gap-3 text-xs font-bold">
-      <Link
-        to="/cart"
-        className="flex items-center gap-2 text-text-subtle transition-colors hover:text-accent"
-      >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-success bg-success/20 text-success">
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-        <span>1. Cart</span>
-      </Link>
-
-      <span className="h-px w-6 bg-border" aria-hidden="true" />
-
-      <div className="flex items-center gap-2 text-text">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-mint text-accent-foreground tabular-nums">
-          2
-        </span>
-        <span>2. Payment</span>
-      </div>
-
-      <span className="h-px w-6 bg-border" aria-hidden="true" />
-
-      <div className="flex items-center gap-2 text-text-muted">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-bg-alt text-text-muted tabular-nums">
-          3
-        </span>
-        <span>3. Keys</span>
-      </div>
-    </nav>
   );
 }
 
@@ -361,7 +328,7 @@ export function CheckoutPage() {
             Complete your simulated payment to receive your digital keys.
           </p>
         </div>
-        <CheckoutStepper />
+        <CheckoutStepper activeStep={2} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">

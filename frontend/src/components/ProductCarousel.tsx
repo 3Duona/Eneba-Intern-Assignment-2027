@@ -65,7 +65,7 @@ export function ProductCarousel({
 
         <div
           ref={trackRef}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+          className="carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
         >
           {products.map((product) => (
             <ProductCard

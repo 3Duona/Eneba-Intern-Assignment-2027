@@ -4,15 +4,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, Package, Search, ShoppingCart, User as UserIcon, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { logoutRequest } from '@/features/auth/api';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 
 const QUICK_NAV_LINKS = [
-  { label: 'Store', to: '/store' },
-  { label: 'PC', to: '/store?platform=pc' },
-  { label: 'PlayStation 5', to: '/store?platform=playstation-5' },
-  { label: 'Xbox Series X|S', to: '/store?platform=xbox-series-x-s' },
-  { label: 'Nintendo Switch', to: '/store?platform=nintendo-switch' },
+  { label: 'Store', to: '/store', platform: null },
+  { label: 'PC', to: '/store?platform=pc', platform: 'pc' },
+  { label: 'PlayStation 5', to: '/store?platform=playstation-5', platform: 'playstation-5' },
+  { label: 'Xbox Series X|S', to: '/store?platform=xbox-series-x-s', platform: 'xbox-series-x-s' },
+  { label: 'Nintendo Switch', to: '/store?platform=nintendo-switch', platform: 'nintendo-switch' },
 ];
 
 export function Header() {
@@ -74,7 +75,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-bg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong"
@@ -99,6 +100,8 @@ export function Header() {
         >
           <Search className="ml-3 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
           <input
+            id="header-search-desktop"
+            name="q"
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -160,6 +163,7 @@ export function Header() {
                 size="sm"
                 onClick={handleLogout}
                 disabled={loggingOut}
+                aria-label={loggingOut ? 'Signing out' : 'Logout'}
                 className="h-10 px-3"
               >
                 <LogOut className="h-3.5 w-3.5 sm:mr-1" aria-hidden="true" />
@@ -167,10 +171,10 @@ export function Header() {
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/login"
-                className="px-2.5 py-2 text-xs font-bold text-text hover:text-accent sm:text-sm"
+                className="px-2 py-2 text-xs font-bold text-text hover:text-accent sm:px-2.5 sm:text-sm"
               >
                 Sign in
               </Link>
@@ -194,6 +198,8 @@ export function Header() {
         >
           <Search className="ml-3 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
           <input
+            id="header-search-mobile"
+            name="q"
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -211,6 +217,12 @@ export function Header() {
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
+          <button
+            type="submit"
+            className="h-9 shrink-0 border-l border-border-strong px-3 text-xs font-bold uppercase tracking-wider text-text hover:bg-text/10"
+          >
+            Go
+          </button>
         </form>
       </div>
 
@@ -220,15 +232,28 @@ export function Header() {
         className="hidden border-t border-border/50 bg-bg-alt md:block"
       >
         <div className="mx-auto flex h-11 max-w-7xl items-center gap-6 px-4 text-xs font-semibold sm:px-6">
-          {QUICK_NAV_LINKS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="text-text-subtle transition-colors hover:text-accent"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {QUICK_NAV_LINKS.map((item) => {
+            const currentPlatform = searchParams.get('platform');
+            const isActive =
+              location.pathname === '/store' &&
+              (item.platform === null
+                ? !currentPlatform
+                : currentPlatform === item.platform);
+
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'transition-colors',
+                  isActive ? 'text-accent' : 'text-text-subtle hover:text-accent'
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </header>

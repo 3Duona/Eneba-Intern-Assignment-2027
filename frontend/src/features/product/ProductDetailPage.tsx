@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, CheckCircle2, Globe, KeyRound, Layers, Monitor, ShoppingCart, Tag } from 'lucide-react';
 import { ApiError } from '@/api/client';
@@ -21,6 +21,10 @@ export function ProductDetailPage() {
     tone: 'success' | 'info' | 'danger';
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    setCartNotice(null);
+  }, [slug]);
 
   if (productQuery.isLoading) {
     return <ProductDetailSkeleton />;

@@ -73,3 +73,20 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+.carousel-track {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-surface-card);
+}
+
+.carousel-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.carousel-track::-webkit-scrollbar-track {
+  background: var(--color-surface-card);
+}
+
+.carousel-track::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}

@@ -38,14 +38,17 @@ export function StorePage() {
 
   const [minInput, setMinInput] = useState(() => centsToEuroInput(minPriceCents));
   const [maxInput, setMaxInput] = useState(() => centsToEuroInput(maxPriceCents));
+  const [priceError, setPriceError] = useState<string | null>(null);
 
   useEffect(() => {
     setMinInput(centsToEuroInput(minPriceCents));
-  }, [minPriceCents]);
+    setPriceError(null);
+  }, [minPriceCents, q]);
 
   useEffect(() => {
     setMaxInput(centsToEuroInput(maxPriceCents));
-  }, [maxPriceCents]);
+    setPriceError(null);
+  }, [maxPriceCents, q]);
 
   useEffect(() => {
     if (!mobileFiltersOpen) return;
@@ -96,18 +99,32 @@ export function StorePage() {
 
   function handlePriceSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    updateParams((next) => {
-      const minVal = minInput.trim();
-      const maxVal = maxInput.trim();
+    const minVal = minInput.trim();
+    const maxVal = maxInput.trim();
+    const parsedMin = minVal !== '' ? Number(minVal) : null;
+    const parsedMax = maxVal !== '' ? Number(maxVal) : null;
 
-      if (minVal !== '' && Number.isFinite(Number(minVal)) && Number(minVal) >= 0) {
-        next.set('min_price', String(Math.round(Number(minVal) * 100)));
+    if (
+      parsedMin !== null &&
+      parsedMax !== null &&
+      Number.isFinite(parsedMin) &&
+      Number.isFinite(parsedMax) &&
+      parsedMin > parsedMax
+    ) {
+      setPriceError('Min price cannot exceed max price.');
+      return;
+    }
+
+    setPriceError(null);
+    updateParams((next) => {
+      if (parsedMin !== null && Number.isFinite(parsedMin) && parsedMin >= 0) {
+        next.set('min_price', String(Math.round(parsedMin * 100)));
       } else {
         next.delete('min_price');
       }
 
-      if (maxVal !== '' && Number.isFinite(Number(maxVal)) && Number(maxVal) >= 0) {
-        next.set('max_price', String(Math.round(Number(maxVal) * 100)));
+      if (parsedMax !== null && Number.isFinite(parsedMax) && parsedMax >= 0) {
+        next.set('max_price', String(Math.round(parsedMax * 100)));
       } else {
         next.delete('max_price');
       }
@@ -128,6 +145,7 @@ export function StorePage() {
   function clearAllFilters() {
     setMinInput('');
     setMaxInput('');
+    setPriceError(null);
     setSearchParams(new URLSearchParams());
     setMobileFiltersOpen(false);
   }
@@ -146,99 +164,138 @@ export function StorePage() {
   const hasActiveFilters = Boolean(
     q || platform || minPriceCents !== undefined || maxPriceCents !== undefined
   );
+  const activeSidebarFilterCount =
+    (platform ? 1 : 0) +
+    (minPriceCents !== undefined || maxPriceCents !== undefined ? 1 : 0);
 
-  const filterPanelContent = (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-text">Platform</h3>
-        <div className="space-y-1">
-          <button
-            type="button"
-            onClick={() => handlePlatformChange('')}
-            className={cn(
-              'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
-              !platform
-                ? 'bg-accent font-bold text-accent-foreground'
-                : 'text-text-subtle hover:bg-surface-hover hover:text-text'
-            )}
-          >
-            <span>All platforms</span>
-          </button>
-          {platforms.map((item) => (
-            <button
-              key={item.slug}
-              type="button"
-              onClick={() => handlePlatformChange(item.slug)}
-              className={cn(
-                'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
-                platform === item.slug
-                  ? 'bg-accent font-bold text-accent-foreground'
-                  : 'text-text-subtle hover:bg-surface-hover hover:text-text'
-              )}
-            >
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <form onSubmit={handlePriceSubmit} className="space-y-3 border-t border-border pt-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-text">Price (EUR)</h3>
-          {priceRange && priceRange.max_cents > 0 && (
-            <span className="text-[11px] text-text-muted tabular-nums">
-              {formatMoney(priceRange.min_cents)} – {formatMoney(priceRange.max_cents)}
-            </span>
+  function renderFilterPanel(idPrefix: string) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-text">Platform</h3>
+          {filtersQuery.isLoading ? (
+            <div className="space-y-2" aria-busy="true">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="h-9 animate-pulse bg-surface-hover/50" />
+              ))}
+            </div>
+          ) : filtersQuery.isError ? (
+            <div className="space-y-2 border border-danger/50 bg-danger/10 p-3 text-xs text-text">
+              <p>Could not load platform filters.</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => filtersQuery.refetch()}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => handlePlatformChange('')}
+                className={cn(
+                  'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
+                  !platform
+                    ? 'bg-accent font-bold text-accent-foreground'
+                    : 'text-text-subtle hover:bg-surface-hover hover:text-text'
+                )}
+              >
+                <span>All platforms</span>
+              </button>
+              {platforms.map((item) => (
+                <button
+                  key={item.slug}
+                  type="button"
+                  onClick={() => handlePlatformChange(item.slug)}
+                  className={cn(
+                    'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
+                    platform === item.slug
+                      ? 'bg-accent font-bold text-accent-foreground'
+                      : 'text-text-subtle hover:bg-surface-hover hover:text-text'
+                  )}
+                >
+                  <span>{item.name}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-1">
-            <Label htmlFor="filter-min-price" className="text-xs text-text-muted">
-              Min
-            </Label>
-            <Input
-              id="filter-min-price"
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              placeholder="0"
-              value={minInput}
-              onChange={(e) => setMinInput(e.target.value)}
-            />
+        <form onSubmit={handlePriceSubmit} className="space-y-3 border-t border-border pt-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-text">Price (EUR)</h3>
+            {priceRange && priceRange.max_cents > 0 && (
+              <span className="text-[11px] text-text-muted tabular-nums">
+                {formatMoney(priceRange.min_cents)} – {formatMoney(priceRange.max_cents)}
+              </span>
+            )}
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="filter-max-price" className="text-xs text-text-muted">
-              Max
-            </Label>
-            <Input
-              id="filter-max-price"
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              placeholder="100"
-              value={maxInput}
-              onChange={(e) => setMaxInput(e.target.value)}
-            />
+
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label htmlFor={`${idPrefix}-min-price`} className="text-xs text-text-muted">
+                Min
+              </Label>
+              <Input
+                id={`${idPrefix}-min-price`}
+                name="min_price"
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                placeholder="0"
+                value={minInput}
+                onChange={(e) => {
+                  setMinInput(e.target.value);
+                  if (priceError) setPriceError(null);
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`${idPrefix}-max-price`} className="text-xs text-text-muted">
+                Max
+              </Label>
+              <Input
+                id={`${idPrefix}-max-price`}
+                name="max_price"
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                placeholder="100"
+                value={maxInput}
+                onChange={(e) => {
+                  setMaxInput(e.target.value);
+                  if (priceError) setPriceError(null);
+                }}
+              />
+            </div>
           </div>
-        </div>
 
-        <Button type="submit" variant="outline" size="sm" className="w-full">
-          Apply price
-        </Button>
-      </form>
+          {priceError && (
+            <p role="alert" className="text-xs font-medium text-danger">
+              {priceError}
+            </p>
+          )}
 
-      {hasActiveFilters && (
-        <div className="border-t border-border pt-4">
-          <Button variant="ghost" size="sm" onClick={clearAllFilters} className="w-full">
-            Clear all filters
+          <Button type="submit" variant="outline" size="sm" className="w-full">
+            Apply price
           </Button>
-        </div>
-      )}
-    </div>
-  );
+        </form>
+
+        {hasActiveFilters && (
+          <div className="border-t border-border pt-4">
+            <Button variant="ghost" size="sm" onClick={clearAllFilters} className="w-full">
+              Clear all filters
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const products = productsQuery.data?.data ?? [];
   const meta = productsQuery.data?.meta;
@@ -258,27 +315,33 @@ export function StorePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setMobileFiltersOpen(true)}
-            className="h-10 lg:hidden"
+            className="h-10 px-2.5 sm:px-3 lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Filters
+            {activeSidebarFilterCount > 0 && (
+              <span className="ml-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-mint px-1 text-[10px] font-extrabold text-accent-foreground tabular-nums">
+                {activeSidebarFilterCount}
+              </span>
+            )}
           </Button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <Label htmlFor="store-sort" className="text-xs font-bold uppercase text-text-muted">
               Sort
             </Label>
             <select
               id="store-sort"
+              name="sort"
               value={sortValue}
               onChange={(e) => handleSortChange(e.target.value)}
-              className="h-10 rounded-none border border-border-strong bg-surface px-3 text-sm font-semibold text-text focus:outline-none"
+              className="h-10 rounded-none border border-border-strong bg-surface px-2 text-xs font-semibold text-text focus:outline-none sm:px-3 sm:text-sm"
             >
               {q && <option value="">Best match</option>}
               <option value="popular">Popular</option>
@@ -313,7 +376,7 @@ export function StorePage() {
 
       <div className="flex items-start gap-6">
         <aside className="sticky top-32 hidden w-[260px] shrink-0 border border-border bg-surface p-5 lg:block">
-          {filterPanelContent}
+          {renderFilterPanel('desktop')}
         </aside>
 
         <div className="min-w-0 flex-1 space-y-6">
@@ -337,7 +400,7 @@ export function StorePage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -397,7 +460,7 @@ export function StorePage() {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            {filterPanelContent}
+            {renderFilterPanel('mobile')}
           </div>
         </div>
       )}
