@@ -9,13 +9,21 @@ export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
   data?: unknown;
+  rawPayload?: unknown;
 
-  constructor(status: number, message: string, errors?: Record<string, string[]>, data?: unknown) {
+  constructor(
+    status: number,
+    message: string,
+    errors?: Record<string, string[]>,
+    data?: unknown,
+    rawPayload?: unknown
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.errors = errors;
     this.data = data;
+    this.rawPayload = rawPayload;
   }
 }
 
@@ -68,7 +76,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       response.status,
       errorPayload.message || `Request failed (${response.status})`,
       errorPayload.errors,
-      errorPayload.data
+      errorPayload.data,
+      payload
     );
   }
 

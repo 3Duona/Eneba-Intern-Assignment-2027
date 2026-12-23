@@ -147,3 +147,39 @@ export interface CartPreviewResponse {
     total: Money;
   };
 }
+
+export type PaymentMethodToken = 'tok_test_success' | 'tok_test_decline';
+
+export interface CheckoutRequestPayload {
+  offer_ids: number[];
+  payment_method_token: PaymentMethodToken;
+  checkout_token: string;
+}
+
+export interface CheckoutConflictItem {
+  offer_id: number;
+  problem: CartItemProblem;
+}
+
+export interface OrderItemDetail {
+  product_title: string;
+  product_slug: string | null;
+  platform: string;
+  region: string;
+  seller_name: string;
+  price: Money;
+  digital_key: string | null;
+}
+
+export interface OrderDetail {
+  id: number;
+  status: 'paid' | 'failed';
+  total: Money;
+  paid_at: string | null;
+  created_at: string;
+  items: OrderItemDetail[];
+}
+
+export interface OrderDetailResponse {
+  data: OrderDetail;
+}

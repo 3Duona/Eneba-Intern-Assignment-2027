@@ -6,16 +6,16 @@
 
 ## Current Status
 
-- **Last completed session:** `4A` — Checkout Backend & Tests (2026-12-23)
-- **Last verified checks:** `php artisan test` passed (`43 passed, 426 assertions` in 6.44s, including 11 `CheckoutTest` and 2 `CheckoutConcurrencyTest` feature tests against `marketplace_test`). Backend-only session; no frontend changes.
+- **Last completed session:** `4B` — Checkout UI (2026-12-23)
+- **Last verified checks:** `npm run build` passed (`tsc -b && vite build`, 1828 modules, 0 errors); live browser verification against local Vite (`localhost:5173`) + Laravel (`localhost:8000`) passed: guest `/checkout` → `/login?redirect=%2Fcheckout` → register → `/checkout`, simulated decline (`4000...` → `tok_test_decline`, `402`, cart preserved, `checkout_token` regenerated), simulated success (`4242...` → `tok_test_success` with new `checkout_token`, `201`, cart cleared, redirected to `/orders/2`), zero card fields sent, and desktop (`1280x800`) + mobile (`360x800`) layouts clean.
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `4B` — Checkout UI
+- **Session:** `5A` — Orders Backend & UI
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `FRONTEND.md §3–5`, `API_SPEC.md §5 (checkout)`, `STYLE_GUIDE.md`
-- **Verification:** `npm run build` passes; guest hitting `/checkout` redirects to `/login` and returns; test card success creates paid order and clears cart; test card decline shows error and preserves cart; `AI_WORKLOG.md` updated.
+- **Docs to read:** `AI_WORKLOG.md`, `API_SPEC.md §6`, `FRONTEND.md §5`, `STYLE_GUIDE.md §5–6`
+- **Verification:** `php artisan test` and `npm run build` pass; owner sees decrypted key on paid order and `null` on failed order; another user receives `404`; `AI_WORKLOG.md` updated.
 
 ## Implementation Status
 
@@ -28,7 +28,7 @@
 - [x] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
 - [x] `3B` Cart preview API (`/cart/preview`) + tests + Cart store & Cart page
 - [x] `4A` Checkout backend (`CheckoutService`, `MockPaymentService`) + concurrency/idempotency tests
-- [ ] `4B` Checkout UI (fake card form, `checkoutToken`, `402`/`409` handling)
+- [x] `4B` Checkout UI (fake card form, `checkoutToken`, `402`/`409` handling)
 - [ ] `5A` Orders API (`/orders`, `/orders/{id}`) + ownership tests + Orders UI (`KeyBox`)
 - [ ] `5B` Loading/error/empty states, mobile (360px) & visual polish
 - [ ] `6` Full production QA, root `README.md`, verify `/ai-logs`, final `PROJECT_SPEC.md §12` check
@@ -43,7 +43,7 @@
 - **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest,HomeTest,CartPreviewTest,CheckoutTest,CheckoutConcurrencyTest}.php`
 - **Frontend API / stores / assets:** `frontend/index.html`, `frontend/src/index.css`, `frontend/src/api/{client,types}.ts`, `frontend/src/stores/{auth,cart}.ts`, `frontend/src/lib/{queryClient,utils,formatMoney}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
 - **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,BannerBlock,ProductCarousel,LoadingState,ErrorState,EmptyState}.tsx`
-- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/home/{api,HomePage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`, `frontend/src/features/cart/{api,CartPage}.tsx`
+- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/home/{api,HomePage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`, `frontend/src/features/cart/{api,CartPage}.tsx`, `frontend/src/features/checkout/{api.ts,paymentCard.ts,CheckoutPage.tsx}`
 
 ## Project Decisions (Locked)
 
@@ -70,6 +70,7 @@
 - 2026-12-23 (Session 3A): `BannerResource` returns `product_slug: null` when the linked product is inactive so banner CTAs safely fall back to `/store` instead of hitting a 404 product page. `HomePage` renders supported block types (`banner`, `product_carousel`) in API order with alternating `bg` / `bg-alt` bands, independent loading/error states, empty-block hiding, and silent ignoring of unknown block types.
 - 2026-12-23 (Session 3B): Added `POST /api/v1/cart/preview` (`CartPreviewRequest` using `present|array|max:20` and `integer|distinct` without `exists:offers,id` so missing offers return `problem: "not_found"` with `null` metadata and `[]` returns `200`). Persisted cart `offerIds` in `useCartStore` (`marketplace_cart` in `localStorage`, max 20 items, qty 1), wired `Header` badge + `ProductDetailPage` "Add to cart" / "In cart" state, and built `/cart` (`CartPage`) with problem flagging, bulk/single removal, and server-computed total.
 - 2026-12-23 (Session 4A): Implemented `MockPaymentService`, `CheckoutService` (`DB::transaction`, `pg_advisory_xact_lock(hashtext(?::text))`, `CheckoutConflictException` rollback on `409` payload mismatch or unavailable/out-of-stock offers, sorted `offer_id` locking with `FOR UPDATE SKIP LOCKED`, `200`/`402` idempotent replay, DB price authority, encrypted key allocation), `CheckoutRequest` (shape-only validation + lowercase trimmed `checkout_token`, no `exists:offers,id`), `OrderDetailResource`, `CheckoutController`, and `POST /api/v1/checkout` (`auth:sanctum` + `throttle:checkout` at 10/min per user). In `CheckoutConcurrencyTest` (`DatabaseTruncation`), truncated tables in `tearDown()` so committed concurrency test rows do not leak into subsequent `RefreshDatabase` test classes.
+- 2026-12-23 (Session 4B): Added `ApiError.rawPayload` in `frontend/src/api/client.ts` to parse `409` `errors.items` conflicts, client-side test-card mapping in `frontend/src/features/checkout/paymentCard.ts` (`4242...` → `tok_test_success`, `4000...` → `tok_test_decline`; zero card fields transmitted), component-state `checkoutToken` regeneration on mount / `offerIds` change / `402` / `409` token-reuse mismatch, and a temporary protected `OrderDetailPlaceholder` at `/orders/:id` in `frontend/src/routes.tsx` until Session `5A` implements `OrderDetailPage`.
 
 ## Open Issues / Blockers
 
