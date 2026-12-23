@@ -80,6 +80,59 @@ export function BannerSkeleton() {
   );
 }
 
+export function OrdersListSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="space-y-3" aria-busy="true">
+      {Array.from({ length: count }).map((_, index) => (
+        <div
+          key={index}
+          className="flex flex-col justify-between gap-4 border border-border bg-bg-alt p-4 sm:flex-row sm:items-center"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="h-5 w-24 animate-pulse bg-surface-hover/50" />
+              <div className="h-5 w-16 animate-pulse bg-surface-hover/50" />
+            </div>
+            <div className="h-3.5 w-44 animate-pulse bg-surface-hover/50" />
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="h-6 w-20 animate-pulse bg-surface-hover/50" />
+            <div className="h-4 w-20 animate-pulse bg-surface-hover/50" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function OrderDetailSkeleton() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6" aria-busy="true">
+      <div className="h-4 w-28 animate-pulse bg-surface-hover/50" />
+      <div className="space-y-4 border border-border bg-surface p-5 md:p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="h-8 w-44 animate-pulse bg-surface-hover/50" />
+          <div className="h-6 w-16 animate-pulse bg-surface-hover/50" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="h-10 animate-pulse bg-surface-hover/50" />
+          <div className="h-10 animate-pulse bg-surface-hover/50" />
+          <div className="h-10 animate-pulse bg-surface-hover/50" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div key={index} className="space-y-3 border border-border bg-bg-alt p-5">
+            <div className="h-5 w-52 animate-pulse bg-surface-hover/50" />
+            <div className="h-4 w-36 animate-pulse bg-surface-hover/50" />
+            <div className="h-12 w-full animate-pulse bg-surface-hover/50" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ProductCarouselSkeleton({
   band = 'bg-alt',
   count = 5,

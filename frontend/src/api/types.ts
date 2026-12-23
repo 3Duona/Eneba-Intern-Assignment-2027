@@ -171,9 +171,19 @@ export interface OrderItemDetail {
   digital_key: string | null;
 }
 
+export type OrderStatus = 'paid' | 'failed';
+
+export interface OrderSummary {
+  id: number;
+  status: OrderStatus;
+  total: Money;
+  item_count: number;
+  created_at: string;
+}
+
 export interface OrderDetail {
   id: number;
-  status: 'paid' | 'failed';
+  status: OrderStatus;
   total: Money;
   paid_at: string | null;
   created_at: string;

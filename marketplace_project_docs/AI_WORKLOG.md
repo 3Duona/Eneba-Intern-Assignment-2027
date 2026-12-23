@@ -6,16 +6,16 @@
 
 ## Current Status
 
-- **Last completed session:** `4B` — Checkout UI (2026-12-23)
-- **Last verified checks:** `npm run build` passed (`tsc -b && vite build`, 1828 modules, 0 errors); live browser verification against local Vite (`localhost:5173`) + Laravel (`localhost:8000`) passed: guest `/checkout` → `/login?redirect=%2Fcheckout` → register → `/checkout`, simulated decline (`4000...` → `tok_test_decline`, `402`, cart preserved, `checkout_token` regenerated), simulated success (`4242...` → `tok_test_success` with new `checkout_token`, `201`, cart cleared, redirected to `/orders/2`), zero card fields sent, and desktop (`1280x800`) + mobile (`360x800`) layouts clean.
+- **Last completed session:** `5A` — Orders Backend & UI (2026-12-23)
+- **Last verified checks:** `php artisan test` passed (`50 passed, 498 assertions`, including 7 new `OrderTest` tests); `npm run build` passed (`tsc -b && vite build`, 1833 modules, 0 errors); live browser check against `http://localhost:5173` + `http://localhost:8000` passed all steps at desktop (`1280x800`) and mobile (`360x800`): User A declined (`402`, Order #3) + paid (`201`, Order #4) checkouts, `KeyBox` decrypted key + `Copied!`, `/orders` lists both orders without keys, failed order shows no key, no visual overflow/clipping on mobile (`360x800`), logout, User B gets `404` `"Order not found"` on `/orders/4` with no key leaked. (Note: minor a11y/polish notes left for `5B`: mobile `Logout` button `aria-label`, `/favicon.ico` 404, 2 form fields missing `id`/`name`, and CORS only allows `http://localhost:5173` not `127.0.0.1`.)
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `5A` — Orders Backend & UI
-- **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `API_SPEC.md §6`, `FRONTEND.md §5`, `STYLE_GUIDE.md §5–6`
-- **Verification:** `php artisan test` and `npm run build` pass; owner sees decrypted key on paid order and `null` on failed order; another user receives `404`; `AI_WORKLOG.md` updated.
+- **Session:** `5B` — UX States, Mobile & Visual Polish
+- **Recommended model:** `Gemini 4 Hydrogen` (mechanical UI/CSS polish; use `Orchestrator (Gemini 4 Neon)` only if non-trivial bug fixes come up)
+- **Docs to read:** `AI_WORKLOG.md`, `FRONTEND.md §6–7`, `STYLE_GUIDE.md`
+- **Verification:** `npm run build` passes; full purchase journey is clean and usable on desktop and mobile on production; `AI_WORKLOG.md` updated.
 
 ## Implementation Status
 
@@ -29,7 +29,7 @@
 - [x] `3B` Cart preview API (`/cart/preview`) + tests + Cart store & Cart page
 - [x] `4A` Checkout backend (`CheckoutService`, `MockPaymentService`) + concurrency/idempotency tests
 - [x] `4B` Checkout UI (fake card form, `checkoutToken`, `402`/`409` handling)
-- [ ] `5A` Orders API (`/orders`, `/orders/{id}`) + ownership tests + Orders UI (`KeyBox`)
+- [x] `5A` Orders API (`/orders`, `/orders/{id}`) + ownership tests + Orders UI (`KeyBox`)
 - [ ] `5B` Loading/error/empty states, mobile (360px) & visual polish
 - [ ] `6` Full production QA, root `README.md`, verify `/ai-logs`, final `PROJECT_SPEC.md §12` check
 
@@ -38,12 +38,12 @@
 *(Update when adding major entrypoints so later sessions avoid repo-wide scans.)*
 
 - **Backend routes / config:** `docker-compose.yml`, `docker/postgres/init.sql`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/docker/entrypoint.sh`, `backend/bootstrap/app.php`, `backend/config/{sanctum,cors,database}.php`, `backend/app/Providers/AppServiceProvider.php`, `backend/routes/api.php`, `backend/phpunit.xml`, `backend/.env.example`, `backend/.env.testing`, `frontend/.env.example`
-- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController,HomeController,CartController,CheckoutController}.php`, `backend/app/Services/{MockPaymentService,CheckoutService,CheckoutResult,CheckoutConflictException}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Requests/Cart/CartPreviewRequest.php`, `backend/app/Http/Requests/Checkout/CheckoutRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource,HomepageSectionResource,BannerResource,OrderDetailResource}.php`, `backend/app/Support/Money.php`
+- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController,HomeController,CartController,CheckoutController,OrderController}.php`, `backend/app/Services/{MockPaymentService,CheckoutService,CheckoutResult,CheckoutConflictException}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Requests/Cart/CartPreviewRequest.php`, `backend/app/Http/Requests/Checkout/CheckoutRequest.php`, `backend/app/Http/Requests/Order/ListOrdersRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource,HomepageSectionResource,BannerResource,OrderSummaryResource,OrderDetailResource}.php`, `backend/app/Support/Money.php`
 - **Backend models / migrations / seeders:** `backend/app/Models/{User,Platform,Category,Product,Seller,Offer,DigitalKey,Order,OrderItem,HomepageSection,Banner}.php`; `backend/database/migrations/*` (13 migrations); `backend/database/seeders/{DatabaseSeeder,PlatformSeeder,CategorySeeder,SellerSeeder,ProductSeeder,OfferAndKeySeeder,HomepageSeeder}.php`
-- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest,HomeTest,CartPreviewTest,CheckoutTest,CheckoutConcurrencyTest}.php`
+- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest,HomeTest,CartPreviewTest,CheckoutTest,CheckoutConcurrencyTest,OrderTest}.php`
 - **Frontend API / stores / assets:** `frontend/index.html`, `frontend/src/index.css`, `frontend/src/api/{client,types}.ts`, `frontend/src/stores/{auth,cart}.ts`, `frontend/src/lib/{queryClient,utils,formatMoney}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
-- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,BannerBlock,ProductCarousel,LoadingState,ErrorState,EmptyState}.tsx`
-- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/home/{api,HomePage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`, `frontend/src/features/cart/{api,CartPage}.tsx`, `frontend/src/features/checkout/{api.ts,paymentCard.ts,CheckoutPage.tsx}`
+- **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/components/{Header,Footer,ProductImage,PriceTag,ProductCard,OfferRow,BannerBlock,ProductCarousel,StatusBadge,KeyBox,LoadingState,ErrorState,EmptyState}.tsx`
+- **Frontend feature pages:** `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`, `frontend/src/features/home/{api,HomePage}.tsx`, `frontend/src/features/store/{api,StorePage}.tsx`, `frontend/src/features/product/{api,ProductDetailPage}.tsx`, `frontend/src/features/cart/{api,CartPage}.tsx`, `frontend/src/features/checkout/{api.ts,paymentCard.ts,CheckoutPage.tsx}`, `frontend/src/features/orders/{api.ts,OrdersPage.tsx,OrderDetailPage.tsx}`
 
 ## Project Decisions (Locked)
 
@@ -71,6 +71,7 @@
 - 2026-12-23 (Session 3B): Added `POST /api/v1/cart/preview` (`CartPreviewRequest` using `present|array|max:20` and `integer|distinct` without `exists:offers,id` so missing offers return `problem: "not_found"` with `null` metadata and `[]` returns `200`). Persisted cart `offerIds` in `useCartStore` (`marketplace_cart` in `localStorage`, max 20 items, qty 1), wired `Header` badge + `ProductDetailPage` "Add to cart" / "In cart" state, and built `/cart` (`CartPage`) with problem flagging, bulk/single removal, and server-computed total.
 - 2026-12-23 (Session 4A): Implemented `MockPaymentService`, `CheckoutService` (`DB::transaction`, `pg_advisory_xact_lock(hashtext(?::text))`, `CheckoutConflictException` rollback on `409` payload mismatch or unavailable/out-of-stock offers, sorted `offer_id` locking with `FOR UPDATE SKIP LOCKED`, `200`/`402` idempotent replay, DB price authority, encrypted key allocation), `CheckoutRequest` (shape-only validation + lowercase trimmed `checkout_token`, no `exists:offers,id`), `OrderDetailResource`, `CheckoutController`, and `POST /api/v1/checkout` (`auth:sanctum` + `throttle:checkout` at 10/min per user). In `CheckoutConcurrencyTest` (`DatabaseTruncation`), truncated tables in `tearDown()` so committed concurrency test rows do not leak into subsequent `RefreshDatabase` test classes.
 - 2026-12-23 (Session 4B): Added `ApiError.rawPayload` in `frontend/src/api/client.ts` to parse `409` `errors.items` conflicts, client-side test-card mapping in `frontend/src/features/checkout/paymentCard.ts` (`4242...` → `tok_test_success`, `4000...` → `tok_test_decline`; zero card fields transmitted), component-state `checkoutToken` regeneration on mount / `offerIds` change / `402` / `409` token-reuse mismatch, and a temporary protected `OrderDetailPlaceholder` at `/orders/:id` in `frontend/src/routes.tsx` until Session `5A` implements `OrderDetailPage`.
+- 2026-12-23 (Session 5A): Implemented `ListOrdersRequest`, `OrderSummaryResource`, `OrderController` (`GET /orders` paginated without keys; `GET /orders/{id}` with integer/length guard, `404` if missing or not owned, `Cache-Control: no-store`, eager-loaded `items.product` + `items.digitalKey`), and 7 PHPUnit tests in `OrderTest.php` (calling `$this->app['auth']->forgetGuards()` when switching Sanctum tokens within a single test). Built `StatusBadge`, `KeyBox`, `OrdersListSkeleton`/`OrderDetailSkeleton`, `features/orders/{api.ts,OrdersPage.tsx,OrderDetailPage.tsx}` (`gcTime: 0`, `staleTime: 0` on order detail so decrypted keys are not cached after unmount), replaced `OrderDetailPlaceholder` in `routes.tsx`, cleared `['orders']` cache on logout in `Header.tsx`, and made the `/orders` header link visible on mobile.
 
 ## Open Issues / Blockers
 

@@ -67,6 +67,7 @@ export function Header() {
     } finally {
       clearAuth();
       queryClient.removeQueries({ queryKey: ['auth'] });
+      queryClient.removeQueries({ queryKey: ['orders'] });
       setLoggingOut(false);
     }
   }
@@ -141,10 +142,11 @@ export function Header() {
             <div className="flex items-center gap-2">
               <Link
                 to="/orders"
-                className="hidden items-center gap-1.5 border border-border px-3 py-2 text-xs font-bold text-text hover:border-border-strong hover:bg-text/10 sm:inline-flex"
+                aria-label="My Orders"
+                className="inline-flex h-10 items-center justify-center gap-1.5 border border-border px-2.5 text-xs font-bold text-text hover:border-border-strong hover:bg-text/10 sm:px-3"
               >
-                <Package className="h-3.5 w-3.5 text-mint" aria-hidden="true" />
-                <span>Orders</span>
+                <Package className="h-4 w-4 text-mint sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Orders</span>
               </Link>
               <span
                 className="hidden items-center gap-1.5 text-xs font-semibold text-text-subtle lg:inline-flex"
