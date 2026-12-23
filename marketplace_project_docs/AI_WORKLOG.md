@@ -6,16 +6,16 @@
 
 ## Current Status
 
-- **Last completed session:** `2A` — Production Deploy & Seeding (2026-12-22)
-- **Last verified checks:** `php artisan test` passed (`15 passed`, `127 assertions` including `DatabaseSeederTest`); `php artisan migrate:fresh --force` + `php artisan db:seed --force` run twice on local `marketplace` DB produced identical counts (`4` platforms, `6` categories, `4` sellers, `24` products, `71` offers, `282` keys, `3` homepage sections, `3` banners); `npm run build` passed (`106` modules, `dist/images/` contains `24` product + `3` banner SVGs); `docker build` succeeded; Neon seeded once and live register/login/logout/protected-route verified on Vercel + Render.
+- **Last completed session:** `2B` — Catalogue & Search API (2026-12-23)
+- **Last verified checks:** `php artisan test` passed (`22 passed`, `230 assertions` including `CatalogueTest`: paginated `/products`, typo search `"wticher"`, `%`/`_`/`\` wildcard safety, platform/price filters, `popular`/`price_asc`/`price_desc` sorting, sold-out last, `/products/{slug}` active offers & `404` for inactive/missing, `/filters` price range, and no-key-leak assertions). Pending user commit/push to deploy updated backend to Render before Session `2C`.
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api.onrender.com
 
 ## Next Session
 
-- **Session:** `2B` — Catalogue & Search API
+- **Session:** `2C` — Style Tokens, Shared Components, Store & Product Pages
 - **Recommended model:** `Orchestrator (Gemini 4 Neon)`
-- **Docs to read:** `AI_WORKLOG.md`, `API_SPEC.md §1 & §4`, `DATABASE.md §4`
-- **Verification:** `php artisan test` passes search (including typo `"wticher"` and `%` wildcard safety), platform/price filters, price sort, sold-out ordering, inactive `404`, and no-key-leak assertions; push/deploy backend to Render so live `/products` endpoints are ready for `2C`.
+- **Docs to read:** `AI_WORKLOG.md`, `STYLE_GUIDE.md`, `FRONTEND.md §5–6`, `API_SPEC.md §4`
+- **Verification:** `npm run build` passes; header typo search, store filters/sorting/URL refresh, and product offer comparison work locally and on production (after push) and follow `STYLE_GUIDE.md`; `AI_WORKLOG.md` updated.
 
 ## Implementation Status
 
@@ -23,7 +23,7 @@
 - [x] `1B` Backend Auth API (`/register`, `/login`, `/logout`, `/user`) + tests
 - [x] `1C` Frontend scaffold, API client, auth store, `ProtectedRoute`, Login/Register (local)
 - [x] `2A` Backend `Dockerfile`, idempotent seeders, bundled SVG assets, seeder tests, deployed Neon/Render/Vercel, verified live auth, seeded Neon once
-- [ ] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
+- [x] `2B` Catalogue & Search API (`/products`, `/products/{slug}`, `/filters`) + tests
 - [ ] `2C` Style tokens (`/Screenshots`), shared UI components, Store & Product pages
 - [ ] `3A` Homepage API (`/home` + 3 block endpoints) + tests + Homepage UI
 - [ ] `3B` Cart preview API (`/cart/preview`) + tests + Cart store & Cart page
@@ -38,9 +38,9 @@
 *(Update when adding major entrypoints so later sessions avoid repo-wide scans.)*
 
 - **Backend routes / config:** `docker-compose.yml`, `docker/postgres/init.sql`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/docker/entrypoint.sh`, `backend/bootstrap/app.php`, `backend/config/{sanctum,cors,database}.php`, `backend/app/Providers/AppServiceProvider.php`, `backend/routes/api.php`, `backend/phpunit.xml`, `backend/.env.example`, `backend/.env.testing`, `frontend/.env.example`
-- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/AuthController.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Resources/UserResource.php`
+- **Backend services / controllers:** `backend/app/Http/Controllers/Api/V1/{AuthController,ProductController,FilterController}.php`, `backend/app/Http/Requests/Auth/{RegisterRequest,LoginRequest}.php`, `backend/app/Http/Requests/Catalogue/ListProductsRequest.php`, `backend/app/Http/Resources/{UserResource,ProductSummaryResource,ProductDetailResource,OfferResource}.php`, `backend/app/Support/Money.php`
 - **Backend models / migrations / seeders:** `backend/app/Models/{User,Platform,Category,Product,Seller,Offer,DigitalKey,Order,OrderItem,HomepageSection,Banner}.php`; `backend/database/migrations/*` (13 migrations); `backend/database/seeders/{DatabaseSeeder,PlatformSeeder,CategorySeeder,SellerSeeder,ProductSeeder,OfferAndKeySeeder,HomepageSeeder}.php`
-- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest}.php`
+- **Backend tests:** `backend/tests/Feature/{DatabaseSetupTest,AuthTest,DatabaseSeederTest,CatalogueTest}.php`
 - **Frontend API / stores / assets:** `frontend/src/api/{client,types}.ts`, `frontend/src/stores/auth.ts`, `frontend/src/lib/{queryClient,utils}.ts`, `frontend/src/routes.tsx`, `frontend/vercel.json`, `frontend/public/images/{products,banners}/*.svg`
 - **Frontend shared components:** `frontend/src/components/ui/{button,input,label,card}.tsx`, `frontend/src/features/auth/{api,redirect,ProtectedRoute,LoginPage,RegisterPage}.tsx`
 
@@ -64,6 +64,7 @@
 - 2026-12-22 (Session 1B): Normalized auth `email` inputs (`strtolower(trim(...))`) in `RegisterRequest` and `LoginRequest`, and configured `$exceptions->shouldRenderJsonWhen(...)` for `api/*` routes in `bootstrap/app.php` so API errors always return JSON.
 - 2026-12-22 (Session 1C): Added `frontend/src/vite-env.d.ts` for `import.meta.env` and CSS imports under strict TypeScript. Kept `ProtectedRoute` + `LoginPage`/`RegisterPage` redirect validation strictly internal (`startsWith('/') && !startsWith('//')`).
 - 2026-12-22 (Session 2A): Added `backend/Dockerfile` (`php:8.3-apache`, `pdo_pgsql`, `migrate --force` + `config:cache` + `route:cache` in `entrypoint.sh`, never `db:seed`) and `DB_SSLMODE` support in `backend/config/database.php`. Locked deterministic bundled SVG cover/banner paths (`/images/products/<slug>.svg`, `/images/banners/banner-{1..3}.svg`) in `frontend/public/images/` and `OfferAndKeySeeder` (`stardew-valley-switch` has 1 offer with 1 key for sold-out demo; keys seeded only when `digitalKeys()->count() === 0`).
+- 2026-12-23 (Session 2B): Added `Product::scopeWithPurchasableLowestPrice()` using `leftJoinSub` over active in-stock offers so pagination counts remain exact. Used `ESCAPE '!'` (escaping `!`, `%`, `_`) in `ILIKE` queries to avoid PDO `pgsql` backslash-quote parsing errors (`HY093`).
 
 ## Open Issues / Blockers
 
