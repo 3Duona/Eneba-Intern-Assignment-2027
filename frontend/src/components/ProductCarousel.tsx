@@ -56,6 +56,8 @@ export function ProductCarousel({
   const scrollTrack = (direction: 'prev' | 'next') => {
     const el = trackRef.current;
     if (!el) return;
+    if (direction === 'prev' && !canScrollPrev) return;
+    if (direction === 'next' && !canScrollNext) return;
     const distance = Math.max(240, el.clientWidth * 0.75);
     el.scrollBy({
       left: direction === 'next' ? distance : -distance,
@@ -68,17 +70,20 @@ export function ProductCarousel({
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="mb-4 text-xl font-bold tracking-tight text-text md:text-2xl">{title}</h2>
 
-        <div className="relative">
+        <div className="group/carousel relative">
           <button
             type="button"
-            onClick={() => scrollTrack('prev')}
-            disabled={!canScrollPrev}
-            tabIndex={canScrollPrev ? 0 : -1}
-            aria-hidden={!canScrollPrev}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollTrack('prev');
+            }}
+            aria-disabled={!canScrollPrev}
             aria-label={`Scroll ${title} left`}
             className={cn(
-              'absolute left-2 top-1/2 z-20 hidden h-11 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-none border border-border-strong bg-footer/85 text-text shadow-lg backdrop-blur-sm transition hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong md:flex',
-              !canScrollPrev && 'pointer-events-none opacity-0'
+              'pointer-events-none absolute left-2 top-1/2 z-20 hidden h-11 w-10 -translate-y-1/2 items-center justify-center rounded-none border border-border-strong bg-footer/85 text-text opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong group-hover/carousel:pointer-events-auto group-has-[:focus-visible]/carousel:pointer-events-auto md:flex',
+              canScrollPrev
+                ? 'cursor-pointer hover:bg-surface-elevated group-hover/carousel:opacity-100 group-has-[:focus-visible]/carousel:opacity-100'
+                : 'cursor-default group-hover/carousel:opacity-50 group-has-[:focus-visible]/carousel:opacity-50'
             )}
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -100,14 +105,17 @@ export function ProductCarousel({
 
           <button
             type="button"
-            onClick={() => scrollTrack('next')}
-            disabled={!canScrollNext}
-            tabIndex={canScrollNext ? 0 : -1}
-            aria-hidden={!canScrollNext}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollTrack('next');
+            }}
+            aria-disabled={!canScrollNext}
             aria-label={`Scroll ${title} right`}
             className={cn(
-              'absolute right-2 top-1/2 z-20 hidden h-11 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-none border border-border-strong bg-footer/85 text-text shadow-lg backdrop-blur-sm transition hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong md:flex',
-              !canScrollNext && 'pointer-events-none opacity-0'
+              'pointer-events-none absolute right-2 top-1/2 z-20 hidden h-11 w-10 -translate-y-1/2 items-center justify-center rounded-none border border-border-strong bg-footer/85 text-text opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong group-hover/carousel:pointer-events-auto group-has-[:focus-visible]/carousel:pointer-events-auto md:flex',
+              canScrollNext
+                ? 'cursor-pointer hover:bg-surface-elevated group-hover/carousel:opacity-100 group-has-[:focus-visible]/carousel:opacity-100'
+                : 'cursor-default group-hover/carousel:opacity-50 group-has-[:focus-visible]/carousel:opacity-50'
             )}
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
