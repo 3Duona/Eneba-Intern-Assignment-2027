@@ -19,6 +19,7 @@ class ListProductsRequest extends FormRequest
         return [
             'q' => ['nullable', 'string', 'max:200'],
             'platform' => ['nullable', 'string', 'max:60'],
+            'category' => ['nullable', 'string', 'max:60'],
             'min_price' => ['nullable', 'integer', 'min:0'],
             'max_price' => ['nullable', 'integer', 'min:0'],
             'sort' => ['nullable', 'string', 'in:popular,price_asc,price_desc'],

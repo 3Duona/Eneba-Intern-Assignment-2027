@@ -25,6 +25,11 @@ class ProductController extends Controller
             $query->whereHas('platform', fn ($q) => $q->where('slug', $platform));
         }
 
+        $category = trim((string) ($validated['category'] ?? ''));
+        if ($category !== '') {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $category));
+        }
+
         if (isset($validated['min_price'])) {
             $query->where('purchasable_prices.lowest_price_cents', '>=', (int) $validated['min_price']);
         }

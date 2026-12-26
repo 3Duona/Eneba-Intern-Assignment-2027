@@ -30,6 +30,7 @@ export function StorePage() {
 
   const q = searchParams.get('q')?.trim() || '';
   const platform = searchParams.get('platform')?.trim() || '';
+  const category = searchParams.get('category')?.trim() || '';
   const minPriceCents = parsePositiveInt(searchParams.get('min_price'));
   const maxPriceCents = parsePositiveInt(searchParams.get('max_price'));
   const sort = searchParams.get('sort')?.trim() || '';
@@ -64,6 +65,7 @@ export function StorePage() {
   const queryParams: ProductQueryParams = {
     ...(q ? { q } : {}),
     ...(platform ? { platform } : {}),
+    ...(category ? { category } : {}),
     ...(minPriceCents !== undefined ? { min_price: minPriceCents } : {}),
     ...(maxPriceCents !== undefined ? { max_price: maxPriceCents } : {}),
     ...(sort ? { sort } : {}),
@@ -75,6 +77,7 @@ export function StorePage() {
   const filtersQuery = useFilters();
 
   const platforms = filtersQuery.data?.data.platforms ?? [];
+  const categories = filtersQuery.data?.data.categories ?? [];
   const priceRange = filtersQuery.data?.data.price_range;
 
   function updateParams(mutator: (next: URLSearchParams) => void, resetPage = true) {
@@ -92,6 +95,17 @@ export function StorePage() {
         next.set('platform', slug);
       } else {
         next.delete('platform');
+      }
+    });
+    setMobileFiltersOpen(false);
+  }
+
+  function handleCategoryChange(slug: string) {
+    updateParams((next) => {
+      if (slug) {
+        next.set('category', slug);
+      } else {
+        next.delete('category');
       }
     });
     setMobileFiltersOpen(false);
@@ -162,10 +176,11 @@ export function StorePage() {
   }
 
   const hasActiveFilters = Boolean(
-    q || platform || minPriceCents !== undefined || maxPriceCents !== undefined
+    q || platform || category || minPriceCents !== undefined || maxPriceCents !== undefined
   );
   const activeSidebarFilterCount =
     (platform ? 1 : 0) +
+    (category ? 1 : 0) +
     (minPriceCents !== undefined || maxPriceCents !== undefined ? 1 : 0);
 
   function renderFilterPanel(idPrefix: string) {
@@ -213,6 +228,59 @@ export function StorePage() {
                   className={cn(
                     'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
                     platform === item.slug
+                      ? 'bg-accent font-bold text-accent-foreground'
+                      : 'text-text-subtle hover:bg-surface-hover hover:text-text'
+                  )}
+                >
+                  <span>{item.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3 border-t border-border pt-5">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-text">Genre</h3>
+          {filtersQuery.isLoading ? (
+            <div className="space-y-2" aria-busy="true">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="h-9 animate-pulse bg-surface-hover/50" />
+              ))}
+            </div>
+          ) : filtersQuery.isError ? (
+            <div className="space-y-2 border border-danger/50 bg-danger/10 p-3 text-xs text-text">
+              <p>Could not load genre filters.</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => filtersQuery.refetch()}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => handleCategoryChange('')}
+                className={cn(
+                  'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
+                  !category
+                    ? 'bg-accent font-bold text-accent-foreground'
+                    : 'text-text-subtle hover:bg-surface-hover hover:text-text'
+                )}
+              >
+                <span>All genres</span>
+              </button>
+              {categories.map((item) => (
+                <button
+                  key={item.slug}
+                  type="button"
+                  onClick={() => handleCategoryChange(item.slug)}
+                  className={cn(
+                    'flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors',
+                    category === item.slug
                       ? 'bg-accent font-bold text-accent-foreground'
                       : 'text-text-subtle hover:bg-surface-hover hover:text-text'
                   )}
@@ -394,7 +462,7 @@ export function StorePage() {
           ) : products.length === 0 ? (
             <EmptyState
               title="No matching games found"
-              description="Try adjusting your search query, platform, or price range."
+              description="Try adjusting your search query, platform, genre, or price range."
               actionLabel={hasActiveFilters ? 'Clear filters' : undefined}
               onAction={hasActiveFilters ? clearAllFilters : undefined}
             />

@@ -113,7 +113,12 @@ export function ProductDetailPage() {
               <span className="text-text-muted">•</span>
               <span className="text-text-subtle">{product.platform.name}</span>
               <span className="text-text-muted">•</span>
-              <span className="text-text-subtle">{product.category.name}</span>
+              <Link
+                to={`/store?category=${encodeURIComponent(product.category.slug)}`}
+                className="text-text-subtle transition-colors hover:text-accent hover:underline"
+              >
+                {product.category.name}
+              </Link>
             </div>
           </div>
 
@@ -134,7 +139,12 @@ export function ProductDetailPage() {
                 <div className="text-xs font-bold uppercase tracking-wider text-text-muted">
                   Category
                 </div>
-                <div className="text-sm font-semibold text-text">{product.category.name}</div>
+                <Link
+                  to={`/store?category=${encodeURIComponent(product.category.slug)}`}
+                  className="text-sm font-semibold text-text transition-colors hover:text-accent hover:underline"
+                >
+                  {product.category.name}
+                </Link>
               </div>
             </div>
 

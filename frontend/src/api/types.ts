@@ -88,6 +88,7 @@ export interface PaginatedResponse<T> {
 export interface FiltersResponse {
   data: {
     platforms: Platform[];
+    categories: Category[];
     price_range: {
       min_cents: number;
       max_cents: number;

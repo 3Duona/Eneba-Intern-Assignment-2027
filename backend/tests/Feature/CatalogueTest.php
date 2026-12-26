@@ -261,8 +261,48 @@ class CatalogueTest extends TestCase
             ->assertExactJson(['message' => 'Not found.']);
     }
 
+    public function test_category_filter_and_validation(): void
+    {
+        $shooter = Category::create(['name' => 'FPS & Shooter', 'slug' => 'fps-shooter']);
+
+        $rpgPc = $this->createProduct('RPG PC Game', 'rpg-pc', $this->pc, 3999, 50, true, $this->rpg);
+        $this->createOffer($rpgPc, $this->sellerOne, 1999, 'Global', true, 1);
+
+        $shooterPc = $this->createProduct('Shooter PC Game', 'shooter-pc', $this->pc, 4999, 60, true, $shooter);
+        $this->createOffer($shooterPc, $this->sellerOne, 2999, 'Global', true, 1);
+
+        $shooterPs5 = $this->createProduct('Shooter PS5 Game', 'shooter-ps5', $this->ps5, 5999, 70, true, $shooter);
+        $this->createOffer($shooterPs5, $this->sellerOne, 3999, 'Global', true, 1);
+
+        // Single category filter
+        $this->getJson('/api/v1/products?category=fps-shooter')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.slug', 'shooter-ps5')
+            ->assertJsonPath('data.1.slug', 'shooter-pc');
+
+        // Combined platform + category filter
+        $this->getJson('/api/v1/products?platform=pc&category=fps-shooter')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'shooter-pc');
+
+        // Unknown category returns empty result set
+        $this->getJson('/api/v1/products?category=non-existent')
+            ->assertOk()
+            ->assertJsonCount(0, 'data')
+            ->assertJsonPath('meta.total', 0);
+
+        // Validation: category longer than 60 chars
+        $this->getJson('/api/v1/products?category='.str_repeat('a', 61))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['category']);
+    }
+
     public function test_filters_endpoint_returns_platforms_and_purchasable_price_range(): void
     {
+        Category::create(['name' => 'Action', 'slug' => 'action']);
+
         $activeProduct = $this->createProduct('Active Game', 'active-pc', $this->pc, 4999, 50);
         $this->createOffer($activeProduct, $this->sellerOne, 1299, 'Global', true, 1);
         $this->createOffer($activeProduct, $this->sellerTwo, 3499, 'Europe', true, 1);
@@ -281,6 +321,10 @@ class CatalogueTest extends TestCase
                         ['slug' => 'pc', 'name' => 'PC'],
                         ['slug' => 'ps5', 'name' => 'PlayStation 5'],
                     ],
+                    'categories' => [
+                        ['slug' => 'action', 'name' => 'Action'],
+                        ['slug' => 'rpg', 'name' => 'RPG'],
+                    ],
                     'price_range' => [
                         'min_cents' => 1299,
                         'max_cents' => 3499,
@@ -296,10 +340,11 @@ class CatalogueTest extends TestCase
         int $listPriceCents,
         int $popularity,
         bool $isActive = true,
+        ?Category $category = null,
     ): Product {
         return Product::create([
             'platform_id' => $platform->id,
-            'category_id' => $this->rpg->id,
+            'category_id' => ($category ?? $this->rpg)->id,
             'title' => $title,
             'slug' => $slug,
             'description' => 'Test description for '.$title,

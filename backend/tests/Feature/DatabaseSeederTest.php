@@ -25,7 +25,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(4, Platform::count());
         $this->assertSame(6, Category::count());
         $this->assertSame(4, Seller::count());
-        $this->assertSame(24, Product::count());
+        $this->assertSame(48, Product::count());
         $this->assertSame(3, HomepageSection::count());
         $this->assertSame(3, Banner::count());
 
