@@ -41,7 +41,7 @@ class CatalogueTest extends TestCase
         $soldOutOffer = $this->createOffer($witcher, $this->sellerTwo, 599, 'Europe', true, 0);
         $this->addKey($soldOutOffer, 'DEMO-SOLD-0001-0001', 'sold');
         // Active in-stock offer (1499 cents)
-        $this->createOffer($witcher, $this->sellerOne, 1499, 'Europe', true, 2);
+        $cheapestOffer = $this->createOffer($witcher, $this->sellerOne, 1499, 'Europe', true, 2);
         $this->createOffer($witcher, $this->sellerTwo, 1999, 'Global', true, 1);
 
         // Product where lowest_price >= list_price -> discount_percent is null
@@ -64,6 +64,7 @@ class CatalogueTest extends TestCase
                         'platform' => ['slug', 'name'],
                         'image_url',
                         'lowest_price' => ['amount_cents', 'currency'],
+                        'lowest_offer_id',
                         'list_price' => ['amount_cents', 'currency'],
                         'discount_percent',
                         'in_stock',
@@ -77,6 +78,7 @@ class CatalogueTest extends TestCase
             ->assertJsonPath('data.0.slug', 'the-witcher-3-pc')
             ->assertJsonPath('data.0.lowest_price.amount_cents', 1499)
             ->assertJsonPath('data.0.lowest_price.currency', 'EUR')
+            ->assertJsonPath('data.0.lowest_offer_id', $cheapestOffer->id)
             ->assertJsonPath('data.0.discount_percent', 63)
             ->assertJsonPath('data.0.in_stock', true);
 
@@ -184,6 +186,7 @@ class CatalogueTest extends TestCase
             ->assertJsonPath('data.1.slug', 'cheap-pc')
             ->assertJsonPath('data.2.slug', 'sold-out-pc')
             ->assertJsonPath('data.2.lowest_price', null)
+            ->assertJsonPath('data.2.lowest_offer_id', null)
             ->assertJsonPath('data.2.discount_percent', null)
             ->assertJsonPath('data.2.in_stock', false);
 

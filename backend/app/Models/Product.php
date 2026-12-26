@@ -56,24 +56,25 @@ class Product extends Model
     }
 
     /**
-     * Join the minimum price of active, in-stock offers as `lowest_price_cents`.
+     * Join the cheapest active, in-stock offer as `lowest_price_cents` and `lowest_offer_id`.
      */
     public function scopeWithPurchasableLowestPrice(Builder $query): Builder
     {
         $purchasablePrices = Offer::query()
-            ->select('product_id')
-            ->selectRaw('MIN(price_cents) AS lowest_price_cents')
-            ->where('is_active', true)
+            ->selectRaw('DISTINCT ON (offers.product_id) offers.product_id, offers.id AS lowest_offer_id, offers.price_cents AS lowest_price_cents')
+            ->where('offers.is_active', true)
             ->whereExists(function ($sub) {
                 $sub->selectRaw('1')
                     ->from('digital_keys')
                     ->whereColumn('digital_keys.offer_id', 'offers.id')
                     ->where('digital_keys.status', 'available');
             })
-            ->groupBy('product_id');
+            ->orderBy('offers.product_id')
+            ->orderBy('offers.price_cents')
+            ->orderBy('offers.id');
 
         return $query
             ->leftJoinSub($purchasablePrices, 'purchasable_prices', 'purchasable_prices.product_id', '=', 'products.id')
-            ->addSelect('products.*', 'purchasable_prices.lowest_price_cents');
+            ->addSelect('products.*', 'purchasable_prices.lowest_price_cents', 'purchasable_prices.lowest_offer_id');
     }
 }

@@ -48,6 +48,7 @@ export interface ProductSummary {
   platform: Platform;
   image_url: string | null;
   lowest_price: Money | null;
+  lowest_offer_id: number | null;
   list_price: Money;
   discount_percent: number | null;
   in_stock: boolean;

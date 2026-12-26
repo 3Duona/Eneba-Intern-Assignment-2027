@@ -33,6 +33,7 @@ class ProductSummaryResource extends JsonResource
             ],
             'image_url' => $this->image_url,
             'lowest_price' => Money::fromCents($lowestPriceCents),
+            'lowest_offer_id' => $this->lowest_offer_id !== null ? (int) $this->lowest_offer_id : null,
             'list_price' => Money::fromCents($listPriceCents),
             'discount_percent' => $discountPercent,
             'in_stock' => $inStock,
