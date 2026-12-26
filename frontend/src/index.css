@@ -94,3 +94,8 @@ body {
 .carousel-track::-webkit-scrollbar-thumb {
   background: var(--color-border);
 }
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}

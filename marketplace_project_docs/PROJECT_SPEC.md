@@ -151,18 +151,18 @@ Single synchronous call; full algorithm in `SECURITY_AND_CHECKOUT.md`.
 
 ## 12. Definition of done
 
-- [ ] Register, log in, log out.
-- [ ] Homepage block order, titles, and content load from the API (no hardcoded content).
-- [ ] Header search works from every page and tolerates a typo (e.g. "witcher" / "wticher").
-- [ ] Store filters (platform, price) and sorting work; state is in the URL.
-- [ ] Product page shows multiple offers.
-- [ ] Cart survives refresh.
-- [ ] Checkout requires login and returns to checkout after login.
-- [ ] Successful mock payment creates a `paid` order with a unique key per item.
-- [ ] Declined payment creates a `failed` order with no keys.
-- [ ] Customer sees own orders and keys; another user gets 404.
-- [ ] UI follows `STYLE_GUIDE.md` on desktop and mobile.
-- [ ] Deployed app works with seeded data.
+- [x] Register, log in, log out.
+- [x] Homepage block order, titles, and content load from the API (no hardcoded content).
+- [x] Header search works from every page and tolerates a typo (e.g. "witcher" / "wticher").
+- [x] Store filters (platform, price) and sorting work; state is in the URL.
+- [x] Product page shows multiple offers.
+- [x] Cart survives refresh.
+- [x] Checkout requires login and returns to checkout after login.
+- [x] Successful mock payment creates a `paid` order with a unique key per item.
+- [x] Declined payment creates a `failed` order with no keys.
+- [x] Customer sees own orders and keys; another user gets 404.
+- [x] UI follows `STYLE_GUIDE.md` on desktop and mobile.
+- [x] Deployed app works with seeded data.
 - [ ] README (setup, env vars, demo flow, limitations) and AI chat logs committed.
 
 ## 13. Deliverables

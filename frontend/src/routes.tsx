@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { useCurrentUser } from '@/features/auth/api';
@@ -15,6 +16,13 @@ import { StorePage } from '@/features/store/StorePage';
 
 function AppLayout() {
   useCurrentUser();
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
