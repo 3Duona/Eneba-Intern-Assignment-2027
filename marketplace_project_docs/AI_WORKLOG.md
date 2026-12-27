@@ -7,13 +7,13 @@
 ## Current Status
 
 - **Last completed session:** `6` — Production Run-Through, README & Submission prep (2026-12-26)
-- **Last verified checks:** Live API probes (`GET /api/v1/filters`, `/home`, `/home/banner`, `/home/best-sellers`, `/home/deals`, `/products?per_page=1`, `/products?q=wticher`) all returned HTTP `200` with 48 seeded products on `https://marketplace-api-gojv.onrender.com`; `npm --prefix frontend run build` passed (`tsc -b && vite build`, 1834 modules, 2.74s, 0 errors); full live browser QA on `https://eneba-intern-assignment-rosy.vercel.app` passed all 11 checks (homepage API blocks & SVGs, header typo search `wticher` + non-home search `elden`, store platform/price/sort/genre URL persistence & reload, `/products/elden-ring-pc` 4 offers & add-to-cart, `/cart` reload persistence, register/logout/guest `/checkout` → `/login?redirect=%2Fcheckout` → return, decline `4000...` Order `#11` `FAILED` with no key, success `4242...` Order `#12` `PAID` with `DEMO-D1AC-5AEB-CEF4`, cross-user `GET /api/v1/orders/12` `404` & empty `/orders` for User B, `360x800` mobile layout on `/`, `/store`, `/products/elden-ring-pc`, zero console errors). `ai-logs/` currently contains only `.gitkeep`.
+- **Last verified checks:** Final sweep (2026-12-27): `php artisan test` passed (`51 passed, 538 assertions`, 15.02s against PostgreSQL `marketplace_test`); `npm --prefix frontend run build` passed (`tsc -b && vite build`, 1834 modules, 0 errors); live browser QA on `https://eneba-intern-assignment-rosy.vercel.app` passed all 7/7 checks (homepage API blocks/SVGs/carousel hover & arrows, header autocomplete & typo search `wticher`, 48-product store pagination + platform/genre/price/sort URL persistence, `/products/elden-ring-pc` 4 offers & add-to-cart, `/cart` reload persistence, guest `/checkout` → `/login?redirect=%2Fcheckout` → register → return, decline `4000...` Order `#15` `FAILED` with no key, success `4242...` Order `#16` `PAID` with `DEMO-D971-2DF5-3A99`, cross-user `/orders/12` `404`, `360x800` mobile layout on `/`, `/store`, `/products/elden-ring-pc`, zero unexpected console/network errors). All 22 chronologically ordered logs are exported and redacted in `ai-logs/`.
 - **Live URLs:** Frontend: https://eneba-intern-assignment-rosy.vercel.app | Backend: https://marketplace-api-gojv.onrender.com | Repo: https://github.com/3Duona/Eneba-Intern-Assignment-2027
 
 ## Next Session
 
-- **All planned implementation and QA sessions (`1A`–`6`) are complete.**
-- **Remaining user submission steps:** Export session chat transcripts into `/ai-logs/<session>.md`, check the final box in `PROJECT_SPEC.md §12`, then commit and push to GitHub.
+- **All planned implementation, QA sessions (`1A`–`6`), and `/ai-logs` exports are complete.**
+- **Remaining user submission step:** Commit and push the updated docs and `ai-logs/` files to GitHub.
 
 ## Implementation Status
 
@@ -29,7 +29,7 @@
 - [x] `4B` Checkout UI (fake card form, `checkoutToken`, `402`/`409` handling)
 - [x] `5A` Orders API (`/orders`, `/orders/{id}`) + ownership tests + Orders UI (`KeyBox`)
 - [x] `5B` Loading/error/empty states, mobile (360px) & visual polish
-- [ ] `6` Full production QA, root `README.md`, verify `/ai-logs`, final `PROJECT_SPEC.md §12` check *(QA + `README.md` done; pending `/ai-logs` export & final git commit)*
+- [x] `6` Full production QA, root `README.md`, verify `/ai-logs`, final `PROJECT_SPEC.md §12` check
 
 ## Key Files Map
 
@@ -80,7 +80,7 @@
 
 *(Delete once resolved.)*
 
-- **`/ai-logs` export & final git commit:** `ai-logs/` currently contains only `.gitkeep`. Export all session chat transcripts to `/ai-logs/<session>.md`, check the final box in `PROJECT_SPEC.md §12`, and run `git commit` / `git push` before submitting.
+*(None — ready for final git commit and push.)*
 
 ## Working Rules for AI Agents
 

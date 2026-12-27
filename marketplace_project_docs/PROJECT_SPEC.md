@@ -163,7 +163,7 @@ Single synchronous call; full algorithm in `SECURITY_AND_CHECKOUT.md`.
 - [x] Customer sees own orders and keys; another user gets 404.
 - [x] UI follows `STYLE_GUIDE.md` on desktop and mobile.
 - [x] Deployed app works with seeded data.
-- [ ] README (setup, env vars, demo flow, limitations) and AI chat logs committed.
+- [x] README (setup, env vars, demo flow, limitations) and AI chat logs committed.
 
 ## 13. Deliverables
 
